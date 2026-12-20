@@ -1,279 +1,362 @@
-<!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<!doctype html>
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>КАДР — студия AI-анимации</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #121318;
-      --sidebar: #181a21;
-      --card: #1d2029;
-      --card-2: #242834;
-      --border: #2e3342;
-      --text: #f5f3ef;
-      --muted: #9da3b4;
-      --orange: #f97316;
-      --orange-hover: #fb923c;
-      --purple: #8b5cf6;
-      --emerald: #10b981;
-      --danger: #ef4444;
-    }
-    [data-theme="light"] {
-      --bg: #f6f4f0;
-      --sidebar: #ffffff;
-      --card: #ffffff;
-      --card-2: #f1eee9;
-      --border: #e2ddd5;
-      --text: #1c1e26;
-      --muted: #646b7d;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      overflow-x: hidden;
-      width: 100%;
-    }
+    * { box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
+      margin: 0;
+      background: #f8f8f6;
+      color: #29292f;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 1rem;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    button, input, textarea, select { font-family: inherit; font-size: 14px; color: var(--text); }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { border: 0; cursor: pointer; background: none; transition: background .16s, box-shadow .16s, color .16s, transform .16s; }
+    button:disabled { opacity: .5; cursor: default; }
+    h1, h2, h3, p { margin: 0; }
+    small { font-size: .8125rem; }
     .hidden { display: none !important; }
+    ::selection { background: #ffbcab; }
 
     /* Auth */
-    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .auth-box { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 30px; }
-    .auth-box h1 { font-size: 24px; margin-bottom: 4px; }
-    .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-
-    /* Layout — жёсткий фикс ширины без вылета за экран */
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      overflow-x: hidden;
+    .auth-wrap {
+      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: #25252e; color: #f5f3ef;
     }
-    .app-shell {
-      display: block;
+    .auth-box {
+      width: 100%; max-width: 390px; background: #2e2e38;
+      border: 1px solid #41404a; border-radius: 16px; padding: 30px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.38);
+    }
+    .auth-box h1 { display: flex; align-items: center; gap: 11px; font-size: 1.65rem; letter-spacing: -1px; margin-bottom: 6px; }
+    .auth-box p { color: #b4b1bf; font-size: .89rem; margin-bottom: 22px; }
+    .auth-box .field label { color: #dbdae1; }
+    .auth-box .field input { background: #25252e; border-color: #41404a; color: #fff; }
+
+    /* Shell */
+    .shell {
       min-height: 100vh;
-      width: 100%;
+      --accent: #f17d69;
+      --ink: #29292f;
+      --muted: #6d6c72;
+      --line: #e4e3df;
+      --side: 228px;
+      --radius: 14px;
     }
     .sidebar {
-      width: 248px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      padding: 18px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      overflow-y: auto;
-      z-index: 30;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
+      position: fixed; inset: 0 auto 0 0; width: var(--side);
+      background: #25252e; color: #dbdae1;
+      display: flex; flex-direction: column;
+      padding: 24px 14px 18px; z-index: 30; overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: #41404a transparent;
     }
-    .sidebar::-webkit-scrollbar { width: 5px; }
-    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 20px; color: #fff; }
+    .brand b { font-size: 1.48rem; font-weight: 800; letter-spacing: -1.2px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #ff9981; color: #2b2629;
+      display: grid; place-items: center; transform: rotate(-5deg);
+      font-weight: 900; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .navgroup { padding-top: 14px; }
+    .navgroup > p {
+      font-size: .68rem; letter-spacing: 1.55px; font-weight: 700;
+      color: #aba9b6; text-transform: uppercase; margin: 0 12px 8px;
+    }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; min-height: 40px; text-align: left;
+      font-size: .89rem; font-weight: 520; border-radius: 8px; margin: 2px 0; color: #d4d3db;
+    }
+    .nav-item:hover { background: #33333d; }
+    .nav-item.active { color: #ffb19b; background: #463538; font-weight: 650; }
+    .nav-badge { font-size: .72rem; background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; color: #c9c7d4; }
 
-    .main-area {
-      margin-left: 248px;
-      width: calc(100% - 248px);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      box-sizing: border-box;
+    .sidebar-bottom { margin-top: auto; padding-top: 22px; }
+    .world-box {
+      padding: 12px; background: #2e2e38; border: 1px solid #41404a;
+      border-radius: 11px; display: grid; gap: 6px; margin-bottom: 14px;
     }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-      background: var(--sidebar);
-      position: sticky;
-      top: 0;
-      z-index: 15;
-      width: 100%;
-      box-sizing: border-box;
+    .world-box small { color: #b4b1bf; font-size: .7rem; text-transform: uppercase; letter-spacing: 1.1px; }
+    .world-box select {
+      background: #25252e; color: #fff; border: 1px solid #41404a;
+      border-radius: 7px; padding: 7px 10px; font-size: .85rem; width: 100%;
     }
-    .mobile-menu-btn {
-      display: none;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      cursor: pointer;
+    .workspace {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1px solid #41404a; padding: 14px 4px 0;
     }
-    .content {
-      padding: 24px;
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      box-sizing: border-box;
-    }
+    .workspace b { font-size: .86rem; color: #f1eef4; display: block; }
+    .workspace small { color: #b4b1bf; font-size: .74rem; }
 
-    .logo { display: flex; align-items: center; gap: 10px; padding: 6px 10px 16px; font-weight: 800; font-size: 18px; }
-    .logo-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--orange); display: inline-block; flex-shrink: 0; }
-    .nav-btn {
-      width: 100%; text-align: left; background: transparent; border: none; color: var(--muted);
-      padding: 9px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13.5px;
-      display: flex; align-items: center; gap: 10px; transition: 0.15s;
+    .workarea { margin-left: var(--side); width: calc(100% - var(--side)); min-height: 100vh; }
+    .top {
+      height: 60px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); background: #fff;
+      padding: 0 clamp(18px, 3vw, 44px); gap: 10px;
+      position: sticky; top: 0; z-index: 20;
     }
-    .nav-btn:hover { background: var(--card-2); color: var(--text); }
-    .nav-btn.active { background: rgba(249,115,22,0.14); color: var(--orange); }
-    .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .crumb { display: flex; align-items: center; gap: 8px; font-size: .84rem; color: #77767d; min-width: 0; }
+    .crumb b { font-weight: 600; color: #29292f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .menubtn { display: none; font-size: 1.25rem; padding: 4px 8px; border-radius: 7px; }
+    .shade { display: none; position: fixed; inset: 0; background: #16151b66; z-index: 25; }
 
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 14px 20px; border-bottom: 1px solid var(--border);
-      background: var(--sidebar); position: sticky; top: 0; z-index: 15;
-      max-width: 100%;
-    }
-    .mobile-menu-btn { display: none; background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
-    .content {
-      padding: 20px;
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+    main { max-width: 1420px; margin: 0 auto; padding: clamp(20px, 2.4vw, 36px) clamp(18px, 3vw, 44px) 54px; }
+    .page-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .page-title h1 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.1; letter-spacing: -1.4px; font-weight: 780; }
+    .page-title p { font-size: .94rem; color: var(--muted); margin-top: 6px; }
 
-    /* Components */
+    /* Buttons */
     .btn {
-      background: var(--orange); color: #fff; border: none; border-radius: 10px;
-      padding: 9px 16px; font-weight: 600; cursor: pointer; transition: 0.15s;
-      white-space: nowrap;
+      min-height: 38px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; padding: 8px 15px; font-weight: 650; font-size: .86rem; white-space: nowrap;
     }
-    .btn:hover { background: var(--orange-hover); }
-    .btn-purple { background: var(--purple); }
-    .btn-emerald { background: var(--emerald); }
-    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-ghost:hover { background: var(--card-2); }
-    .btn-danger { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-lg { padding: 12px 20px; font-size: 15px; border-radius: 12px; }
+    .primary { background: #fc947d; color: #29242a; border: 1px solid #f38e79; }
+    .primary:hover { background: #ffab96; }
+    .darkbtn { background: #292831; color: #fff; border: 1px solid #292831; }
+    .darkbtn:hover { background: #43414a; }
+    .secondary { background: #fff; border: 1px solid #dcdad8; color: #29292f; }
+    .secondary:hover { background: #f4f1ed; }
+    .danger { background: #fff0ed; border: 1px solid #f4c2b8; color: #b42318; }
+    .danger:hover { background: #ffe4de; }
+    .btn-sm { min-height: 30px; padding: 5px 10px; font-size: .78rem; border-radius: 7px; }
+    .textbtn { font-size: .84rem; font-weight: 600; color: #5a565f; padding: 4px 0; }
+    .textbtn:hover { color: #a44936; }
 
-    .input, textarea.input, select.input {
-      width: 100%; background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; outline: none;
+    /* Hero */
+    .hero {
+      border: 1px solid #e6bca5; border-radius: var(--radius);
+      background: linear-gradient(110deg, #fbdcc7 0%, #f9d5bd 60%, #f2c3a7 100%);
+      padding: 24px clamp(20px, 2.6vw, 36px);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
+      margin-bottom: 24px;
     }
-    .input:focus { border-color: var(--orange); }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .hero-kicker { font-size: .72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #784d3e; }
+    .hero h2 { font-size: clamp(1.5rem, 2.4vw, 2.2rem); letter-spacing: -1.1px; margin: 8px 0 6px; }
+    .hero p { color: #604d47; font-size: .92rem; max-width: 560px; }
 
+    /* Sections & Grids */
+    .section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 14px; }
+    .section-title h2 { display: flex; align-items: center; gap: 9px; font-size: clamp(1.25rem, 1.8vw, 1.6rem); letter-spacing: -.7px; }
+    .count { font-size: .75rem; border: 1px solid #deddd9; background: #efefeb; color: #68666b; padding: 3px 7px; border-radius: 6px; font-weight: 600; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .stat-card small { color: var(--muted); display: block; }
+    .stat-card strong { font-size: 1.8rem; font-weight: 780; letter-spacing: -1px; display: block; margin-top: 4px; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .shots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+      background: #fff; border: 1px solid #deddd9; border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+      box-shadow: 0 2px 4px rgba(54,49,40,.03);
+      transition: box-shadow .18s, transform .18s;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .card:hover { box-shadow: 0 6px 18px rgba(56,48,37,.08); }
+    .ep-card { padding: 0; overflow: hidden; }
+    .ep-cover { position: relative; aspect-ratio: 2.1; background: #ebe3d5; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #8c8276; font-size: .85rem; }
+    .ep-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ep-badge-time { position: absolute; bottom: 9px; right: 9px; background: rgba(40,37,43,.86); color: #fff; border-radius: 5px; font-size: .72rem; padding: 3px 7px; font-variant-numeric: tabular-nums; }
+    .ep-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+    /* Pills & Steps */
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: .73rem; font-weight: 650; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+    .pill i { width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
+    .p-amber { color: #8e671d; background: #f9edc9; }
+    .p-purple { color: #6e53a0; background: #efe8f8; }
+    .p-teal { color: #27735a; background: #dff0e5; }
+    .p-blue { color: #316388; background: #e1edf6; }
+    .p-green { color: #366939; background: #e2efe0; }
+    .p-coral { color: #9c402c; background: #fde6df; }
+
+    .steps { display: flex; gap: 4px; margin-top: 4px; }
+    .steps i { flex: 1; height: 4px; border-radius: 2px; background: #eceae6; }
+    .steps i.on { background: #84b09a; }
+    .steps i.cur { background: #f17d69; }
+
+    /* Filterbar */
+    .filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .search {
+      display: flex; align-items: center; gap: 8px; padding: 0 12px;
+      border: 1px solid var(--line); border-radius: 8px; background: #fff;
+      min-width: 180px; flex: 1; max-width: 340px;
+    }
+    .search input { border: 0; padding: 9px 0; width: 100%; background: none; outline: none; font-size: .9rem; }
+    .sel-input {
+      background: #fff; border: 1px solid #d5d3d1; border-radius: 8px;
+      padding: 8px 10px; font-size: .85rem; min-height: 38px; color: #29292f;
+    }
+
+    /* Shot card specifics */
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .muted { color: var(--muted); font-size: 12.5px; }
+    .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: .82rem; }
+    .prompt-box {
+      background: #f6f5f2; border: 1px solid #e6e4df; border-radius: 9px; padding: 10px 12px;
+    }
+    .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .prompt-head span { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #7a767d; }
+    .prompt-body { font-size: .84rem; color: #36353c; white-space: pre-wrap; max-height: 86px; overflow-y: auto; word-break: break-word; }
 
-    .badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 700; display: inline-block; }
-    .b-orange { background: rgba(249,115,22,0.16); color: var(--orange); }
-    .b-purple { background: rgba(139,92,246,0.16); color: var(--purple); }
-    .b-emerald { background: rgba(16,185,129,0.16); color: var(--emerald); }
+    /* Shot media strip */
+    .shot-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .media-chip {
+      border: 1px solid var(--line); border-radius: 9px; background: #faf9f7; padding: 6px;
+      display: flex; flex-direction: column; gap: 4px; font-size: .74rem;
+    }
+    .media-chip img, .media-chip video { width: 100%; height: 78px; object-fit: cover; border-radius: 6px; background: #ebe7e0; display: block; }
+    .media-chip audio { width: 100%; height: 28px; }
 
-    .bar { width: 100%; height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--emerald); transition: width 0.25s; }
-    .prompt-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; max-height: 110px; overflow-y: auto; word-break: break-word; }
-    .avatar { width: 100%; height: 210px; object-fit: cover; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); }
+    /* Character & Asset media */
+    .char-img { width: 100%; aspect-ratio: 1.75; object-fit: cover; border-radius: 10px; background: #ebe3d5; display: block; }
+    .asset-preview img, .asset-preview video { width: 100%; height: 185px; object-fit: cover; border-radius: 9px; background: #ebe3d5; display: block; }
+    .asset-preview audio { width: 100%; }
+
+    /* Stage Pipeline strip inside Shot modal */
+    .pipeline-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0 18px; }
+    .pipeline-bar button {
+      padding: 8px 4px; border-radius: 8px; background: #f0efed;
+      font-size: .72rem; font-weight: 600; color: #5d5b63; text-align: center;
+    }
+    .pipeline-bar button.past { background: #dff0e5; color: #27735a; }
+    .pipeline-bar button.picked { background: #f8cfbc; color: #29242a; font-weight: 750; }
 
     /* Modal */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--emerald); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px; opacity: 0; transition: 0.2s; pointer-events: none; z-index: 100; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(33,30,43,.56); backdrop-filter: blur(3px);
+      z-index: 60; display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 92vh; display: flex; flex-direction: column;
+      background: #fcfcfa; border: 1px solid #d6d2cd; border-radius: 16px;
+      box-shadow: 0 25px 90px rgba(25,21,30,.28); overflow: hidden;
+    }
+    .modal-top { padding: 18px 22px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-top h3 { font-size: 1.25rem; letter-spacing: -.5px; }
+    .modal-body { padding: 20px 22px; overflow-y: auto; }
+    .modal-foot { padding: 14px 22px; background: #fff; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
+    .field label { font-size: .82rem; font-weight: 650; color: #49434c; }
+    .field input, .field textarea, .field select {
+      width: 100%; background: #fff; border: 1px solid #d5d3d1; border-radius: 8px;
+      padding: 9px 11px; font-size: .92rem; color: #29292f; outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #f17d69; }
+    .field textarea { resize: vertical; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .empty { padding: 44px 20px; text-align: center; border: 1px dashed #d7d4cf; border-radius: 13px; color: #747078; background: #fff; }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 100;
+      background: #292831; color: #fff; border: 1px solid #4e4b54; border-radius: 9px;
+      padding: 10px 18px; font-size: .88rem; font-weight: 550; opacity: 0; pointer-events: none; transition: opacity .18s;
+    }
     .toast.show { opacity: 1; }
 
-    @media (max-width: 860px) {
-      .sidebar { left: -260px; transition: 0.2s; }
-      .sidebar.open { left: 0; }
-      .main-area { margin-left: 0; width: 100%; }
-      .mobile-menu-btn { display: inline-block; }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .content { padding: 14px; }
-      .topbar { padding: 12px 14px; }
+    @media (max-width: 1120px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .shell { --side: 0px; }
+      .sidebar { width: 236px; transform: translateX(-102%); transition: transform .18s; }
+      .sidebar.open { transform: translateX(0); }
+      .shade.open { display: block; }
+      .workarea { margin-left: 0; width: 100%; }
+      .menubtn { display: inline-grid; place-items: center; }
+      .shots-grid, .cards { grid-template-columns: 1fr; }
+      .two { grid-template-columns: 1fr; }
+      .pipeline-bar { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
 </head>
 <body>
 
-  <!-- Вход -->
+  <!-- Закрытый экран входа -->
   <div id="authView" class="auth-wrap">
     <div class="auth-box">
-      <h1><span class="logo-dot"></span> КАДР</h1>
-      <p>Студия AI-анимации • Закрытый доступ</p>
-      <div class="field"><label>Email</label><input id="emailInput" class="input" type="email" placeholder="name@example.com" /></div>
-      <div class="field"><label>Пароль</label><input id="passwordInput" class="input" type="password" placeholder="••••••••" /></div>
-      <button id="loginBtn" class="btn" style="width:100%">Войти в студию</button>
-      <div id="authErr" style="color:#f87171;font-size:13px;margin-top:8px;"></div>
+      <h1><span class="brand-logo">К</span> КАДР</h1>
+      <p>Студия AI-анимации • Приватный доступ</p>
+      <div class="field"><label>Email</label><input id="emailInput" type="email" placeholder="name@example.com" /></div>
+      <div class="field"><label>Пароль</label><input id="passwordInput" type="password" placeholder="••••••••" /></div>
+      <button id="loginBtn" class="btn primary" style="width:100%;margin-top:6px;">Войти в студию</button>
+      <div id="authErr" style="color:#ff9981;font-size:.84rem;margin-top:10px;"></div>
     </div>
   </div>
 
-  <!-- Приложение -->
-  <div id="appView" class="app-shell hidden">
+  <!-- Рабочая область студии -->
+  <div id="appView" class="shell hidden">
+    <div id="shade" class="shade" onclick="toggleMenu(false)"></div>
+
     <aside id="sidebar" class="sidebar">
-      <div class="logo"><span class="logo-dot"></span> КАДР <span class="badge b-orange" style="margin-left:auto;">2026</span></div>
-      <button class="nav-btn active" data-page="home">🏠 Главная</button>
-      <button class="nav-btn" data-page="universes">🌍 Вселенные</button>
-      <button class="nav-btn" data-page="characters">🎭 Персонажи</button>
-      <button class="nav-btn" data-page="scripts">📝 Сценарная мастерская</button>
-      <button class="nav-btn" data-page="storyboard">🎞 Раскадровка</button>
-      <button class="nav-btn" data-page="aiproduction">🤖 AI-продакшен</button>
-      <button class="nav-btn" data-page="voice">🎙 Голосовая студия</button>
-      <button class="nav-btn" data-page="production">⚙️ Производство</button>
-      <button class="nav-btn" data-page="references">🗂 Референсы</button>
-      <button class="nav-btn" data-page="analytics">📊 Аналитика</button>
-      <button class="nav-btn" data-page="favorites">⭐ Избранное</button>
-      <button class="nav-btn" data-page="archive">📦 Архив</button>
-      <button class="nav-btn" data-page="settings">🔧 Настройки</button>
-      <div class="sidebar-foot">
-        <select id="activeUser" class="input" style="font-size:12.5px;">
-          <option value="Михаил">Михаил</option>
-          <option value="Константин">Константин</option>
-        </select>
-        <button id="themeToggle" class="btn btn-ghost btn-sm">Сменить тему</button>
-        <button id="logoutBtn" class="btn btn-ghost btn-sm">Выйти</button>
+      <div class="brand">
+        <span class="brand-logo">К</span>
+        <b>КАДР</b>
+      </div>
+
+      <div class="navgroup">
+        <p>Производство</p>
+        <button class="nav-item active" data-page="home"><span>Рабочий стол</span></button>
+        <button class="nav-item" data-page="shots"><span>Кадры (Конвейер)</span><span id="cntShots" class="nav-badge">0</span></button>
+        <button class="nav-item" data-page="episodes"><span>Выпуски и сценарии</span><span id="cntEps" class="nav-badge">0</span></button>
+      </div>
+
+      <div class="navgroup">
+        <p>Библиотека</p>
+        <button class="nav-item" data-page="characters"><span>Персонажи и голоса</span><span id="cntChars" class="nav-badge">0</span></button>
+        <button class="nav-item" data-page="universes"><span>Вселенные</span><span id="cntUnivs" class="nav-badge">0</span></button>
+        <button class="nav-item" data-page="assets"><span>Медиа и референсы</span><span id="cntAssets" class="nav-badge">0</span></button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="world-box">
+          <small>Активный участник</small>
+          <select id="activeUser">
+            <option value="Михаил">Михаил</option>
+            <option value="Константин">Константин</option>
+          </select>
+        </div>
+        <div class="workspace">
+          <div>
+            <b>Закрытая БД</b>
+            <small>Supabase + RLS</small>
+          </div>
+          <button id="logoutBtn" class="btn btn-sm" style="background:#373744;color:#eee;">Выйти</button>
+        </div>
       </div>
     </aside>
 
-    <div class="main-area">
-      <header class="topbar">
-        <div class="row">
-          <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
-          <strong id="pageTitle" style="font-size:16px;">Главная — рабочий стол режиссёра</strong>
+    <div class="workarea">
+      <header class="top">
+        <div class="crumb">
+          <button class="menubtn" onclick="toggleMenu(true)">☰</button>
+          <span>Студия КАДР</span>
+          <span>/</span>
+          <b id="crumbTitle">Рабочий стол</b>
         </div>
         <div class="row">
-          <button class="btn btn-sm" onclick="openEpisodeModal()">+ Мультфильм</button>
-          <button class="btn btn-purple btn-sm" onclick="openCharModal()">+ Персонаж</button>
+          <button class="btn primary btn-sm" onclick="openShotModal()">+ Новый кадр</button>
+          <button class="btn secondary btn-sm" onclick="openEpisodeModal()">+ Выпуск</button>
         </div>
       </header>
 
-      <div id="content" class="content"></div>
+      <main id="content"></main>
     </div>
   </div>
 
-  <!-- МОДАЛКИ -->
-  <div id="episodeModal" class="modal-bg hidden"></div>
-  <div id="universeModal" class="modal-bg hidden"></div>
-  <div id="charModal" class="modal-bg hidden"></div>
-  <div id="shotModal" class="modal-bg hidden"></div>
+  <!-- Модальное окно (универсальное) -->
+  <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
+    <div id="modalBox" class="modal"></div>
+  </div>
+
   <div id="toast" class="toast">Готово</div>
 
   <script>
@@ -281,29 +364,42 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_8C5ZkXAS_M-bVAYfDMH9yQ_c9mxvK8U';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const STAGES = [
+      { id: 'script',   label: '1. Сценарий', pill: 'p-purple' },
+      { id: 'voice',    label: '2. Озвучка',  pill: 'p-blue' },
+      { id: 'keyframe', label: '3. Кадр PNG', pill: 'p-amber' },
+      { id: 'video',    label: '4. Видео',    pill: 'p-coral' },
+      { id: 'lipsync',  label: '5. Липсинк',  pill: 'p-teal' },
+      { id: 'edit',     label: '6. Монтаж',   pill: 'p-blue' },
+      { id: 'done',     label: '7. Готово',   pill: 'p-green' }
+    ];
+    const EP_STATUS = {
+      idea:          { label: 'Черновик',       pill: 'p-purple' },
+      in_production: { label: 'В производстве', pill: 'p-amber' },
+      editing:       { label: 'На монтаже',     pill: 'p-blue' },
+      done:          { label: 'Готов',          pill: 'p-green' },
+      archived:      { label: 'Архив',          pill: 'p-coral' }
+    };
+    const ASSET_CATS = {
+      keyframe: 'Ключевой кадр', audio: 'Озвучка', video: 'Видео', reference: 'Референс', background: 'Фон'
+    };
+
     let universes = [], characters = [], episodes = [], shots = [], assets = [];
     let currentPage = 'home';
+    let filterEp = 'all', filterStage = 'all', filterAssignee = 'all', searchQ = '';
 
-    const STAGES = {
-      script: 'Сценарий', voice: 'Озвучка', keyframe: 'Ключевой кадр',
-      video: 'Видео', lipsync: 'Липсинк', edit: 'Монтаж', done: 'Готово'
+    const esc = (s) => (s ?? '').toString().replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 1800); };
+    const copy = (txt) => navigator.clipboard.writeText(txt || '').then(() => toast('Скопировано в буфер'));
+    const toggleMenu = (on) => {
+      document.getElementById('sidebar').classList.toggle('open', on);
+      document.getElementById('shade').classList.toggle('open', on);
     };
-    const EP_STATUS = {
-      idea: ['Идея', 'b-purple'], in_production: ['В производстве', 'b-orange'],
-      editing: ['Монтаж', 'b-orange'], done: ['Опубликован / Готов', 'b-emerald'], archived: ['Архив', 'b-purple']
-    };
-
-    const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
-    const copy = (txt) => navigator.clipboard.writeText(txt || '').then(() => toast('Скопировано!'));
-    const esc = (s) => (s || '').toString().replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    const closeM = (id) => document.getElementById(id).classList.add('hidden');
-
-    // Theme
-    document.getElementById('themeToggle').onclick = () => {
-      const html = document.documentElement;
-      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
-    };
-    document.getElementById('mobileMenuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+    const openModal = (html) => { document.getElementById('modalBox').innerHTML = html; document.getElementById('modalBg').classList.remove('hidden'); };
+    const closeModal = () => document.getElementById('modalBg').classList.add('hidden');
+    const getStage = (s) => s.stage || s.status || 'script';
+    const stageMeta = (id) => STAGES.find(x => x.id === id) || STAGES[0];
+    const stageIdx = (id) => Math.max(0, STAGES.findIndex(x => x.id === id));
 
     // Auth
     async function checkSession() {
@@ -317,30 +413,27 @@
         email: document.getElementById('emailInput').value.trim(),
         password: document.getElementById('passwordInput').value
       });
-      document.getElementById('authErr').textContent = error ? error.message : '';
+      document.getElementById('authErr').textContent = error ? 'Ошибка входа: ' + error.message : '';
       if (!error) checkSession();
     };
+    document.getElementById('passwordInput').onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); };
     document.getElementById('logoutBtn').onclick = async () => { await sb.auth.signOut(); checkSession(); };
 
     // Navigation
-    const TITLES = {
-      home: 'Главная — рабочий стол режиссёра', universes: 'Конструктор вселенных',
-      characters: 'Библиотека персонажей', scripts: 'Сценарная мастерская',
-      storyboard: 'Раскадровка', aiproduction: 'AI-продакшен',
-      voice: 'Голосовая студия', production: 'Производство',
-      references: 'Референсы и медиа', analytics: 'Аналитика студии',
-      favorites: 'Избранное', archive: 'Архив', settings: 'Настройки'
+    const PAGE_NAMES = {
+      home: 'Рабочий стол', shots: 'Кадры (Конвейер)', episodes: 'Выпуски и сценарии',
+      characters: 'Персонажи и голоса', universes: 'Вселенные', assets: 'Медиа и референсы'
     };
     function go(page) {
       currentPage = page;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-      document.getElementById('pageTitle').textContent = TITLES[page] || page;
-      document.getElementById('sidebar').classList.remove('open');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.getElementById('crumbTitle').textContent = PAGE_NAMES[page] || page;
+      toggleMenu(false);
       render();
     }
-    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => go(b.dataset.page));
+    document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => go(b.dataset.page));
 
-    // Load DB
+    // Data loading
     async function loadAll() {
       const [u, c, e, s, a] = await Promise.all([
         sb.from('universes').select('*').order('id', { ascending: true }),
@@ -351,305 +444,690 @@
       ]);
       universes = u.data || []; characters = c.data || []; episodes = e.data || [];
       shots = s.data || []; assets = a.data || [];
+
+      document.getElementById('cntShots').textContent = shots.length;
+      document.getElementById('cntEps').textContent = episodes.length;
+      document.getElementById('cntChars').textContent = characters.length;
+      document.getElementById('cntUnivs').textContent = universes.length;
+      document.getElementById('cntAssets').textContent = assets.length;
       render();
     }
 
-    // RENDER ROUTER
+    function epStats(epId) {
+      const list = shots.filter(s => s.episode_id === epId);
+      const done = list.filter(s => getStage(s) === 'done').length;
+      const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+      return { total: list.length, done, pct };
+    }
+
     function render() {
       const el = document.getElementById('content');
       if (currentPage === 'home') return renderHome(el);
-      if (currentPage === 'universes') return renderUniverses(el);
+      if (currentPage === 'shots') return renderShots(el);
+      if (currentPage === 'episodes') return renderEpisodes(el);
       if (currentPage === 'characters') return renderCharacters(el);
-      if (currentPage === 'scripts') return renderScripts(el);
-      if (currentPage === 'storyboard' || currentPage === 'aiproduction' || currentPage === 'production') return renderShotsPage(el);
-      if (currentPage === 'voice') return renderVoice(el);
-      if (currentPage === 'references') return renderAssets(el);
-      if (currentPage === 'analytics') return renderAnalytics(el);
-      if (currentPage === 'favorites') return renderFavorites(el);
-      if (currentPage === 'archive') return renderArchive(el);
-      if (currentPage === 'settings') return renderSettings(el);
+      if (currentPage === 'universes') return renderUniverses(el);
+      if (currentPage === 'assets') return renderAssets(el);
     }
 
+    /* 1. РАБОЧИЙ СТОЛ */
     function renderHome(el) {
+      const me = document.getElementById('activeUser').value;
       const inProd = episodes.filter(e => e.status === 'in_production' || e.status === 'editing');
-      const doneEps = episodes.filter(e => e.status === 'done');
-      const favChars = characters.filter(c => c.is_favorite);
-      const scriptsReady = episodes.filter(e => e.script_text && e.script_text.trim().length > 10).length;
+      const myShots = shots.filter(s => (s.assignee || 'Михаил') === me && getStage(s) !== 'done');
+      const doneShots = shots.filter(s => getStage(s) === 'done').length;
 
       el.innerHTML = `
-        <div class="row" style="margin-bottom:20px;">
-          <button class="btn btn-lg" onclick="openEpisodeModal()">🎬 Создать новый мультфильм</button>
-          <button class="btn btn-purple btn-lg" onclick="openCharModal()">🎭 Создать персонажа</button>
-        </div>
-
-        <div class="grid-4" style="margin-bottom:22px;">
-          <div class="card"><div class="muted">В производстве</div><strong style="font-size:26px;">${inProd.length}</strong></div>
-          <div class="card"><div class="muted">Готовых сценариев</div><strong style="font-size:26px;">${scriptsReady}</strong></div>
-          <div class="card"><div class="muted">Опубликовано / готово</div><strong style="font-size:26px;color:var(--emerald);">${doneEps.length}</strong></div>
-          <div class="card"><div class="muted">Персонажей в базе</div><strong style="font-size:26px;">${characters.length}</strong></div>
-        </div>
-
-        <div class="between" style="margin-bottom:12px;"><h2>В процессе производства</h2><button class="btn btn-ghost btn-sm" onclick="go('production')">Весь конвейер →</button></div>
-        <div class="grid-2" style="margin-bottom:24px;">
-          ${inProd.length ? inProd.map(e => {
-            const list = shots.filter(s => s.episode_id === e.id);
-            const done = list.filter(s => (s.stage || s.status) === 'done').length;
-            const pct = list.length ? Math.round((done / list.length) * 100) : 0;
-            return `<div class="card">
-              <div class="between"><strong>${esc(e.title)}</strong><span class="badge b-orange">${e.target_date || 'Без даты'}</span></div>
-              <div class="muted">${esc(e.description || '')}</div>
-              <div class="muted">Прогресс: ${done}/${list.length} (${pct}%)</div>
-              <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
-              <div class="row"><button class="btn btn-ghost btn-sm" onclick="openEpisodeModal(${e.id})">Редактировать</button></div>
-            </div>`;
-          }).join('') : `<div class="muted">Пока нет проектов в производстве.</div>`}
-        </div>
-
-        <div class="between" style="margin-bottom:12px;"><h2>Избранные персонажи</h2><button class="btn btn-ghost btn-sm" onclick="go('characters')">Все →</button></div>
-        <div class="grid-3">
-          ${(favChars.length ? favChars : characters.slice(0,3)).map(c => `
-            <div class="card">
-              ${c.avatar_url ? `<img class="avatar" src="${esc(c.avatar_url)}" />` : `<div class="avatar" style="display:flex;align-items:center;justify-content:center;color:var(--muted);">Нет фото</div>`}
-              <div class="between"><strong>${esc(c.name)}</strong><span class="muted">${esc(c.age || '')}</span></div>
-              <div class="muted">${esc(c.profession || c.role || '')}</div>
-            </div>`).join('')}
-        </div>`;
-    }
-
-    function renderUniverses(el) {
-      el.innerHTML = `<div class="between" style="margin-bottom:16px;"><h2>Вселенные (${universes.length})</h2><button class="btn btn-sm" onclick="openUniverseModal()">+ Новая вселенная</button></div>
-      <div class="grid-2">${universes.map(u => `
-        <div class="card">
-          <div class="between"><h3>${esc(u.name)}</h3><span class="badge b-purple">${esc(u.year_setting || '2026')}</span></div>
-          <div class="muted">${esc(u.location || '')}</div>
-          <div style="font-size:13.5px;">${esc(u.history || '')}</div>
-          <div class="muted"><strong>Правила мира:</strong> ${esc(u.world_rules || '—')}</div>
-          <div class="muted"><strong>Палитра:</strong> ${esc(u.palette || '—')}</div>
-          <div class="row"><button class="btn btn-ghost btn-sm" onclick="openUniverseModal(${u.id})">Редактировать</button></div>
-        </div>`).join('')}</div>`;
-    }
-
-    function renderCharacters(el) {
-      el.innerHTML = `<div class="between" style="margin-bottom:16px;"><h2>Библиотека персонажей (${characters.length})</h2><button class="btn btn-sm" onclick="openCharModal()">+ Добавить персонажа</button></div>
-      <div class="grid-3">${characters.map(c => `
-        <div class="card">
-          ${c.avatar_url ? `<img class="avatar" src="${esc(c.avatar_url)}" />` : `<div class="avatar" style="display:flex;align-items:center;justify-content:center;color:var(--muted);">Нет фото</div>`}
-          <div class="between"><strong>${esc(c.name)}</strong><span class="badge b-orange">${esc(c.age || '—')}</span></div>
-          <div class="muted">${esc(c.profession || '')}</div>
-          <div style="font-size:13px;">${esc(c.bio || '')}</div>
-          <div class="prompt-box">${esc(c.prompt_en || c.appearance_prompt || '—')}</div>
-          <div class="row">
-            <button class="btn btn-ghost btn-sm" onclick="copy(characters.find(x=>x.id===${c.id}).prompt_en || characters.find(x=>x.id===${c.id}).appearance_prompt)">EN Промпт</button>
-            <button class="btn btn-ghost btn-sm" onclick="copy(characters.find(x=>x.id===${c.id}).prompt_ru)">RU</button>
-            <button class="btn btn-sm" onclick="openCharModal(${c.id})">Паспорт</button>
+        <div class="hero">
+          <div>
+            <div class="hero-kicker">КОНВЕЙЕР КАДРОВ • ПРИВАТНАЯ БАЗА</div>
+            <h2>Рабочий стол режиссёра</h2>
+            <p>Выпуски, раскадровка, промпты Nano Banana / Veo и файлы озвучки синхронизируются в реальном времени между Михаилом и Константином.</p>
           </div>
-        </div>`).join('')}</div>`;
-    }
-
-    function renderScripts(el) {
-      el.innerHTML = `<div class="between" style="margin-bottom:16px;"><h2>Сценарная мастерская</h2><button class="btn btn-sm" onclick="openEpisodeModal()">+ Новый сценарий / проект</button></div>
-      <div class="grid-2">${episodes.map(e => `<div class="card">
-        <div class="between"><strong>${esc(e.title)}</strong><span class="badge ${(EP_STATUS[e.status]||EP_STATUS.idea)[1]}">${(EP_STATUS[e.status]||EP_STATUS.idea)[0]}</span></div>
-        <div class="prompt-box" style="max-height:160px;">${esc(e.script_text || 'Сценарий пока пуст — нажми «Редактировать».')}</div>
-        <div class="row"><button class="btn btn-ghost btn-sm" onclick="copy(episodes.find(x=>x.id===${e.id}).script_text)">Копировать</button><button class="btn btn-sm" onclick="openEpisodeModal(${e.id})">Редактировать</button></div>
-      </div>`).join('') || `<div class="muted">Пока нет ни одного сценария. Нажми «+ Новый сценарий / проект».</div>`}</div>`;
-    }
-
-    function renderShotsPage(el) {
-      el.innerHTML = `<div class="between" style="margin-bottom:16px;"><h2>${TITLES[currentPage]}</h2><button class="btn btn-sm" onclick="openShotModal()">+ Новый кадр</button></div>
-      <div class="grid-2">${shots.map(s => `<div class="card">
-        <div class="between"><div><div class="muted">Кадр ${String(s.shot_number).padStart(2,'0')} • ${esc(s.assignee||'Михаил')}</div><strong>${esc(s.title)}</strong></div>
-        <select class="input" style="width:auto;" onchange="updateShotField(${s.id},'stage',this.value)">${Object.entries(STAGES).map(([k,v])=>`<option value="${k}" ${(s.stage||s.status)===k?'selected':''}>${v}</option>`).join('')}</select></div>
-        ${s.dialogue ? `<div style="font-size:13px;"><strong>Реплика:</strong> ${esc(s.dialogue)}</div>`:''}
-        <div class="prompt-box">${esc(s.image_prompt || '—')}</div>
-        <div class="row">
-          <button class="btn btn-ghost btn-sm" onclick="copy(shots.find(x=>x.id===${s.id}).image_prompt)">Промпт кадра</button>
-          <button class="btn btn-ghost btn-sm" onclick="copy(shots.find(x=>x.id===${s.id}).video_prompt)">Промпт видео</button>
-          <button class="btn btn-sm" onclick="openShotModal(${s.id})">Изменить</button>
+          <div class="row">
+            <button class="btn darkbtn" onclick="openShotModal()">+ Добавить кадр</button>
+            <button class="btn secondary" onclick="openEpisodeModal()">+ Новый выпуск</button>
+          </div>
         </div>
-      </div>`).join('') || `<div class="muted">Пока нет ни одного кадра.</div>`}</div>`;
+
+        <div class="stats-grid">
+          <div class="stat-card"><small>Выпусков в работе</small><strong>${inProd.length}</strong></div>
+          <div class="stat-card"><small>Готово кадров</small><strong>${doneShots} / ${shots.length}</strong></div>
+          <div class="stat-card"><small>В работе у: ${esc(me)}</small><strong>${myShots.length}</strong></div>
+          <div class="stat-card"><small>Медиафайлов в Storage</small><strong>${assets.length}</strong></div>
+        </div>
+
+        <div class="section-title">
+          <h2>В производстве <span class="count">${inProd.length}</span></h2>
+          <button class="textbtn" onclick="go('episodes')">Все выпуски →</button>
+        </div>
+        ${inProd.length ? `<div class="cards">${inProd.map(epCardHTML).join('')}</div>`
+          : `<div class="empty"><h3>Нет активных выпусков</h3><p>Создай выпуск или переведи существующий в статус «В производстве».</p></div>`}
+
+        <div class="section-title">
+          <h2>Активные кадры: ${esc(me)} <span class="count">${myShots.length}</span></h2>
+          <button class="textbtn" onclick="filterAssignee='${esc(me)}';go('shots')">Открыть конвейер →</button>
+        </div>
+        ${myShots.length ? `<div class="shots-grid">${myShots.slice(0, 6).map(shotCardHTML).join('')}</div>`
+          : `<div class="empty"><h3>Все кадры на тебе закрыты</h3><p>Перейди в «Кадры (Конвейер)», чтобы взять новые или переключить участника.</p></div>`}
+      `;
     }
 
-    function renderVoice(el) {
-      el.innerHTML = `<h2 style="margin-bottom:14px;">Голосовая студия</h2>
-      <div class="grid-3">${characters.map(c => `<div class="card"><strong>${esc(c.name)}</strong><div class="muted">Тембр: ${esc(c.timbre || '—')}</div><div class="muted">Голос / ID: ${esc(c.voice_id || '—')}</div><div style="font-size:13px;">${esc(c.catchphrases || '')}</div><button class="btn btn-ghost btn-sm" onclick="copy(characters.find(x=>x.id===${c.id}).voice_id)">Копировать Voice ID</button></div>`).join('')}</div>`;
+    /* 2. КАДРЫ (КОНВЕЙЕР) */
+    function renderShots(el) {
+      const list = shots.filter(s => {
+        if (filterEp !== 'all' && String(s.episode_id || '') !== filterEp) return false;
+        if (filterStage !== 'all' && getStage(s) !== filterStage) return false;
+        if (filterAssignee !== 'all' && (s.assignee || 'Михаил') !== filterAssignee) return false;
+        if (searchQ) {
+          const hay = `${s.shot_number} ${s.title} ${s.dialogue} ${s.image_prompt} ${s.video_prompt} ${s.notes}`.toLowerCase();
+          if (!hay.includes(searchQ.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      el.innerHTML = `
+        <div class="page-title">
+          <div>
+            <h1>Кадры и конвейер</h1>
+            <p>Полный цикл от сценария до монтажа. Промпты и файлы привязаны к каждому кадру.</p>
+          </div>
+          <button class="btn primary" onclick="openShotModal()">+ Добавить кадр</button>
+        </div>
+
+        <div class="filterbar">
+          <div class="search">
+            <input id="qInput" placeholder="Поиск по кадру, реплике, промпту..." value="${esc(searchQ)}" oninput="searchQ=this.value;renderShots(document.getElementById('content'))" />
+          </div>
+          <select class="sel-input" onchange="filterEp=this.value;render()">
+            <option value="all" ${filterEp==='all'?'selected':''}>Все выпуски</option>
+            ${episodes.map(e => `<option value="${e.id}" ${filterEp===String(e.id)?'selected':''}>${esc(e.title)}</option>`).join('')}
+          </select>
+          <select class="sel-input" onchange="filterStage=this.value;render()">
+            <option value="all" ${filterStage==='all'?'selected':''}>Все этапы</option>
+            ${STAGES.map(st => `<option value="${st.id}" ${filterStage===st.id?'selected':''}>${st.label}</option>`).join('')}
+          </select>
+          <select class="sel-input" onchange="filterAssignee=this.value;render()">
+            <option value="all" ${filterAssignee==='all'?'selected':''}>Все участники</option>
+            <option value="Михаил" ${filterAssignee==='Михаил'?'selected':''}>Михаил</option>
+            <option value="Константин" ${filterAssignee==='Константин'?'selected':''}>Константин</option>
+          </select>
+        </div>
+
+        ${list.length ? `<div class="shots-grid">${list.map(shotCardHTML).join('')}</div>`
+          : `<div class="empty"><h3>Кадров не найдено</h3><p>Измени фильтры или создай новый кадр.</p></div>`}
+      `;
+      const qi = document.getElementById('qInput');
+      if (qi && document.activeElement !== qi && searchQ) { qi.focus(); qi.setSelectionRange(searchQ.length, searchQ.length); }
     }
 
+    function shotCardHTML(s) {
+      const ep = episodes.find(e => e.id === s.episode_id);
+      const st = getStage(s);
+      const idx = stageIdx(st);
+      const shotFiles = assets.filter(a => Number(a.shot_number) === Number(s.shot_number));
+
+      return `
+        <article class="card">
+          <div class="between">
+            <div>
+              <div class="muted">Кадр ${String(s.shot_number).padStart(2,'0')}${s.timecode ? ' • ' + esc(s.timecode) : ''}${ep ? ' • ' + esc(ep.title) : ''}</div>
+              <h3 style="margin-top:2px;">${esc(s.title)}</h3>
+            </div>
+            <select class="sel-input" style="min-height:32px;padding:4px 8px;font-size:.78rem;" onchange="quickShot(${s.id},'stage',this.value)">
+              ${STAGES.map(x => `<option value="${x.id}" ${st===x.id?'selected':''}>${x.label}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="steps" title="${stageMeta(st).label}">
+            ${STAGES.map((x, i) => `<i class="${i < idx ? 'on' : i === idx ? 'cur' : ''}"></i>`).join('')}
+          </div>
+
+          <div class="between">
+            <div class="row">
+              <span class="muted">Исполнитель:</span>
+              <select class="sel-input" style="min-height:28px;padding:3px 8px;font-size:.78rem;" onchange="quickShot(${s.id},'assignee',this.value)">
+                <option value="Михаил" ${(s.assignee||'Михаил')==='Михаил'?'selected':''}>Михаил</option>
+                <option value="Константин" ${s.assignee==='Константин'?'selected':''}>Константин</option>
+              </select>
+            </div>
+            <span class="muted">Обновил: ${esc(s.updated_by || '—')}</span>
+          </div>
+
+          ${s.dialogue ? `<div style="font-size:.88rem;padding:8px 10px;background:#fcf1e7;border-left:3px solid #f17d69;border-radius:6px;">${esc(s.dialogue)}</div>` : ''}
+
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <span>Промпт кадра (PNG)</span>
+              <button class="btn secondary btn-sm" onclick="copy(shots.find(x=>x.id===${s.id}).image_prompt)">Копировать</button>
+            </div>
+            <div class="prompt-body">${esc(s.image_prompt || '—')}</div>
+          </div>
+
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <span>Промпт видео (Veo)</span>
+              <button class="btn secondary btn-sm" onclick="copy(shots.find(x=>x.id===${s.id}).video_prompt)">Копировать</button>
+            </div>
+            <div class="prompt-body">${esc(s.video_prompt || '—')}</div>
+          </div>
+
+          ${shotFiles.length ? `
+            <div class="shot-media">
+              ${shotFiles.map(a => {
+                const isImg = /\.(png|jpe?g|webp|gif)$/i.test(a.file_name);
+                const isAud = /\.(mp3|wav|m4a|ogg)$/i.test(a.file_name);
+                const isVid = /\.(mp4|mov|webm)$/i.test(a.file_name);
+                return `<div class="media-chip">
+                  ${isImg ? `<a href="${a.file_url}" target="_blank"><img src="${a.file_url}" loading="lazy"/></a>`
+                    : isVid ? `<video controls playsinline src="${a.file_url}"></video>`
+                    : isAud ? `<audio controls src="${a.file_url}"></audio>`
+                    : `<a href="${a.file_url}" target="_blank">Файл</a>`}
+                  <div class="between"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ASSET_CATS[a.category]||a.category)}</span>
+                  <button style="color:#b42318;font-size:.75rem;" title="Удалить" onclick="deleteAsset(${a.id})">✕</button></div>
+                </div>`;
+              }).join('')}
+            </div>` : ''}
+
+          ${s.notes ? `<div class="muted"><strong>Заметки:</strong> ${esc(s.notes)}</div>` : ''}
+
+          <div class="between" style="margin-top:auto;padding-top:6px;border-top:1px solid var(--line);">
+            <label class="btn secondary btn-sm" style="cursor:pointer;">
+              + Файл в кадр
+              <input type="file" accept="image/*,audio/*,video/*" style="display:none" onchange="quickUploadToShot(${s.shot_number}, this.files[0])" />
+            </label>
+            <div class="row">
+              <button class="btn secondary btn-sm" onclick="openShotModal(${s.id})">Редактировать</button>
+              <button class="btn danger btn-sm" onclick="deleteShot(${s.id})">Удалить</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    /* 3. ВЫПУСКИ */
+    function epCardHTML(e) {
+      const st = EP_STATUS[e.status] || EP_STATUS.idea;
+      const p = epStats(e.id);
+      const univ = universes.find(u => u.id === e.universe_id);
+      return `
+        <article class="card ep-card">
+          <div class="ep-cover">
+            ${e.cover_url ? `<img src="${esc(e.cover_url)}" loading="lazy" />` : `<span>${esc(univ ? univ.name : 'Обложка не задана')}</span>`}
+            <span class="ep-badge-time">${p.done}/${p.total} кадров</span>
+          </div>
+          <div class="ep-body">
+            <div class="between">
+              <span class="pill ${st.pill}"><i></i>${st.label}</span>
+              <span class="muted">${e.target_date || 'Без даты'}</span>
+            </div>
+            <h3>${esc(e.title)}</h3>
+            <p class="muted">${esc(e.description || 'Описание не заполнено')}</p>
+            <div class="steps">
+              ${[0,25,50,75,100].map(th => `<i class="${p.pct >= th && p.total > 0 ? 'on' : ''}"></i>`).join('')}
+            </div>
+            <div class="between" style="margin-top:auto;padding-top:8px;">
+              <button class="btn primary btn-sm" onclick="filterEp='${e.id}';filterStage='all';filterAssignee='all';go('shots')">Открыть кадры</button>
+              <div class="row">
+                <button class="btn secondary btn-sm" onclick="openEpisodeModal(${e.id})">Редактировать</button>
+                <button class="btn danger btn-sm" onclick="deleteEpisode(${e.id})">✕</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderEpisodes(el) {
+      el.innerHTML = `
+        <div class="page-title">
+          <div>
+            <h1>Выпуски и сценарии</h1>
+            <p>Серии 60–90 секунд, привязанные к вселенным и раскадровке.</p>
+          </div>
+          <button class="btn primary" onclick="openEpisodeModal()">+ Новый выпуск</button>
+        </div>
+        ${episodes.length ? `<div class="cards">${episodes.map(epCardHTML).join('')}</div>`
+          : `<div class="empty"><h3>Выпусков пока нет</h3><p>Создай первый выпуск, чтобы привязать к нему кадры.</p></div>`}
+      `;
+    }
+
+    /* 4. ПЕРСОНАЖИ */
+    function renderCharacters(el) {
+      el.innerHTML = `
+        <div class="page-title">
+          <div>
+            <h1>Библиотека персонажей</h1>
+            <p>Паспорта героев, образы, голоса ElevenLabs и промпты на RU / EN.</p>
+          </div>
+          <button class="btn primary" onclick="openCharModal()">+ Новый персонаж</button>
+        </div>
+        ${characters.length ? `<div class="cards">${characters.map(c => {
+          const u = universes.find(x => x.id === c.universe_id);
+          return `<article class="card">
+            ${c.avatar_url ? `<img class="char-img" src="${esc(c.avatar_url)}" loading="lazy" />` : `<div class="char-img" style="display:grid;place-items:center;color:#8c8276;font-size:.85rem;">Нет фото образа</div>`}
+            <div class="between">
+              <div>
+                <h3>${esc(c.name)}</h3>
+                <div class="muted">${esc(c.profession || c.role || 'Персонаж')}${c.age ? ' • ' + esc(c.age) : ''}</div>
+              </div>
+              ${u ? `<span class="pill p-purple">${esc(u.name)}</span>` : ''}
+            </div>
+            ${c.bio ? `<p style="font-size:.85rem;color:#525059;">${esc(c.bio)}</p>` : ''}
+            ${c.voice_id ? `<div class="muted"><strong>Голос:</strong> <code>${esc(c.voice_id)}</code></div>` : ''}
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span>Промпт образа (EN)</span>
+                <button class="btn secondary btn-sm" onclick="copy(characters.find(x=>x.id===${c.id}).prompt_en || characters.find(x=>x.id===${c.id}).appearance_prompt)">EN</button>
+              </div>
+              <div class="prompt-body">${esc(c.prompt_en || c.appearance_prompt || '—')}</div>
+            </div>
+            <div class="between" style="margin-top:auto;">
+              <div class="row">
+                ${c.prompt_ru ? `<button class="btn secondary btn-sm" onclick="copy(characters.find(x=>x.id===${c.id}).prompt_ru)">RU</button>` : ''}
+                ${c.voice_id ? `<button class="btn secondary btn-sm" onclick="copy(characters.find(x=>x.id===${c.id}).voice_id)">Voice ID</button>` : ''}
+              </div>
+              <div class="row">
+                <button class="btn secondary btn-sm" onclick="openCharModal(${c.id})">Паспорт</button>
+                <button class="btn danger btn-sm" onclick="deleteChar(${c.id})">✕</button>
+              </div>
+            </div>
+          </article>`;
+        }).join('')}</div>` : `<div class="empty"><h3>Персонажей пока нет</h3></div>`}
+      `;
+    }
+
+    /* 5. ВСЕЛЕННЫЕ */
+    function renderUniverses(el) {
+      el.innerHTML = `
+        <div class="page-title">
+          <div>
+            <h1>Вселенные</h1>
+            <p>Сеттинги, правила мира, визуальная стилистика и цветовые палитры.</p>
+          </div>
+          <button class="btn primary" onclick="openUniverseModal()">+ Новая вселенная</button>
+        </div>
+        ${universes.length ? `<div class="shots-grid">${universes.map(u => `
+          <article class="card">
+            <div class="between">
+              <h3>${esc(u.name)}</h3>
+              <span class="pill p-coral">${esc(u.year_setting || '2026')}</span>
+            </div>
+            ${u.location ? `<div class="muted">${esc(u.location)}</div>` : ''}
+            <p style="font-size:.88rem;">${esc(u.history || '—')}</p>
+            <div class="muted"><strong>Правила мира:</strong> ${esc(u.world_rules || '—')}</div>
+            <div class="muted"><strong>Палитра:</strong> ${esc(u.palette || '—')}</div>
+            <div class="row" style="margin-top:auto;">
+              <button class="btn secondary btn-sm" onclick="openUniverseModal(${u.id})">Редактировать</button>
+              <button class="btn danger btn-sm" onclick="deleteUniverse(${u.id})">Удалить</button>
+            </div>
+          </article>`).join('')}</div>` : `<div class="empty"><h3>Вселенных пока нет</h3></div>`}
+      `;
+    }
+
+    /* 6. МЕДИА И РЕФЕРЕНСЫ */
     function renderAssets(el) {
-      el.innerHTML = `<div class="card" style="margin-bottom:18px;">
-        <div class="row">
-          <select id="upCat" class="input" style="width:auto;"><option value="reference">Референс</option><option value="keyframe">Ключевой кадр</option><option value="audio">Озвучка (MP3)</option><option value="video">Видео (MP4)</option></select>
-          <input id="upFile" type="file" accept="image/*,audio/*,video/*" />
-          <button class="btn btn-sm" onclick="uploadAsset()">Загрузить в Supabase Storage</button>
+      el.innerHTML = `
+        <div class="page-title">
+          <div>
+            <h1>Медиа и референсы</h1>
+            <p>Файлы хранятся в закрытом Supabase Storage. Привязанные к номеру кадра автоматически видны в «Конвейере».</p>
+          </div>
         </div>
-      </div>
-      <div class="grid-3">${assets.map(a => {
-        const isImg = /\.(png|jpe?g|webp|gif)$/i.test(a.file_name);
-        const isAud = /\.(mp3|wav|m4a)$/i.test(a.file_name);
-        const isVid = /\.(mp4|mov|webm)$/i.test(a.file_name);
-        return `<div class="card">
-          <div class="muted">${esc(a.category)} • ${esc(a.uploaded_by)}</div>
-          <strong style="font-size:13px;word-break:break-all;">${esc(a.file_name)}</strong>
-          ${isImg?`<img class="avatar" src="${a.file_url}" />`:isAud?`<audio controls style="width:100%" src="${a.file_url}"></audio>`:isVid?`<video controls playsinline style="width:100%;border-radius:10px" src="${a.file_url}"></video>`:''}
-          <div class="row"><a class="btn btn-ghost btn-sm" href="${a.file_url}" target="_blank">Скачать</a><button class="btn btn-danger btn-sm" onclick="deleteAsset(${a.id})">Удалить</button></div>
-        </div>`;
-      }).join('')}</div>`;
+        <div class="card" style="margin-bottom:18px;">
+          <div class="row">
+            <select id="upCat" class="sel-input">
+              <option value="keyframe">Ключевой кадр (PNG)</option>
+              <option value="audio">Озвучка (MP3)</option>
+              <option value="video">Видео (MP4)</option>
+              <option value="reference">Референс</option>
+              <option value="background">Фон</option>
+            </select>
+            <input id="upShot" class="sel-input" type="number" min="1" placeholder="Кадр #" style="width:100px;" />
+            <input id="upFile" type="file" accept="image/*,audio/*,video/*" style="font-size:.86rem;" />
+            <button class="btn primary btn-sm" onclick="uploadAsset()">Загрузить файл</button>
+          </div>
+        </div>
+        ${assets.length ? `<div class="cards">${assets.map(a => {
+          const isImg = /\.(png|jpe?g|webp|gif)$/i.test(a.file_name);
+          const isAud = /\.(mp3|wav|m4a|ogg)$/i.test(a.file_name);
+          const isVid = /\.(mp4|mov|webm)$/i.test(a.file_name);
+          return `<article class="card">
+            <div class="between">
+              <span class="pill p-blue">${esc(ASSET_CATS[a.category] || a.category)}${a.shot_number ? ' • Кадр ' + a.shot_number : ''}</span>
+              <span class="muted">${esc(a.uploaded_by || '')}</span>
+            </div>
+            <strong style="font-size:.84rem;word-break:break-all;">${esc(a.file_name)}</strong>
+            <div class="asset-preview">
+              ${isImg ? `<img src="${a.file_url}" loading="lazy"/>`
+                : isAud ? `<audio controls src="${a.file_url}"></audio>`
+                : isVid ? `<video controls playsinline src="${a.file_url}"></video>`
+                : `<a href="${a.file_url}" target="_blank">Открыть файл</a>`}
+            </div>
+            <div class="between" style="margin-top:auto;">
+              <a class="btn secondary btn-sm" href="${a.file_url}" target="_blank">Скачать</a>
+              <button class="btn danger btn-sm" onclick="deleteAsset(${a.id})">Удалить</button>
+            </div>
+          </article>`;
+        }).join('')}</div>` : `<div class="empty"><h3>Файлов пока нет</h3></div>`}
+      `;
     }
 
-    function renderAnalytics(el) {
-      el.innerHTML = `<div class="grid-4">
-        <div class="card"><div class="muted">Всего проектов</div><strong style="font-size:28px;">${episodes.length}</strong></div>
-        <div class="card"><div class="muted">Всего кадров</div><strong style="font-size:28px;">${shots.length}</strong></div>
-        <div class="card"><div class="muted">Загружено файлов</div><strong style="font-size:28px;">${assets.length}</strong></div>
-        <div class="card"><div class="muted">Персонажей</div><strong style="font-size:28px;">${characters.length}</strong></div>
-      </div>`;
-    }
-
-    function renderFavorites(el) {
-      const favC = characters.filter(c => c.is_favorite);
-      el.innerHTML = `<h2 style="margin-bottom:14px;">Избранные персонажи</h2><div class="grid-3">${favC.map(c => `<div class="card"><strong>${esc(c.name)}</strong><div class="muted">${esc(c.profession||'')}</div></div>`).join('') || '<div class="muted">Пусто</div>'}</div>`;
-    }
-    function renderArchive(el) {
-      const arch = episodes.filter(e => e.status === 'archived');
-      el.innerHTML = `<h2 style="margin-bottom:14px;">Архив проектов</h2><div class="grid-2">${arch.map(e => `<div class="card"><strong>${esc(e.title)}</strong></div>`).join('') || '<div class="muted">Архив пуст.</div>'}</div>`;
-    }
-    function renderSettings(el) {
-      el.innerHTML = `<div class="card"><h3>Настройки студии</h3><div class="muted">Все данные, вселенные, паспорта персонажей, сценарии и файлы хранятся в закрытой базе данных Supabase (RLS включён). В публичном репозитории находится только пустой интерфейс.</div></div>`;
-    }
-
-    // CRUD
-    window.updateShotField = async (id, field, val) => {
-      await sb.from('shots').update({ [field]: val, status: val, updated_by: document.getElementById('activeUser').value }).eq('id', id);
-      toast('Обновлено'); loadAll();
-    };
-    window.uploadAsset = async () => {
-      const file = document.getElementById('upFile').files[0]; if (!file) return alert('Выбери файл');
-      const cat = document.getElementById('upCat').value;
-      const path = `${cat}/${Date.now()}_${file.name}`;
-      const { error } = await sb.storage.from('assets').upload(path, file);
+    /* CRUD ACTIONS */
+    window.quickShot = async (id, field, val) => {
+      const patch = { [field]: val, updated_by: document.getElementById('activeUser').value, updated_at: new Date().toISOString() };
+      if (field === 'stage') patch.status = val;
+      const { error } = await sb.from('shots').update(patch).eq('id', id);
       if (error) return alert(error.message);
+      toast('Сохранено'); loadAll();
+    };
+
+    window.quickUploadToShot = async (shotNum, file) => {
+      if (!file) return;
+      let cat = 'reference';
+      if (/^audio\//.test(file.type) || /\.(mp3|wav|m4a)$/i.test(file.name)) cat = 'audio';
+      else if (/^video\//.test(file.type) || /\.(mp4|mov|webm)$/i.test(file.name)) cat = 'video';
+      else if (/^image\//.test(file.type)) cat = 'keyframe';
+
+      const path = `${cat}/${Date.now()}_${file.name.replace(/[^\w.\-]+/g, '_')}`;
+      const { error: upErr } = await sb.storage.from('assets').upload(path, file);
+      if (upErr) return alert('Ошибка загрузки: ' + upErr.message);
       const url = sb.storage.from('assets').getPublicUrl(path).data.publicUrl;
-      await sb.from('assets').insert({ category: cat, file_name: file.name, file_url: url, uploaded_by: document.getElementById('activeUser').value });
+      const { error: dbErr } = await sb.from('assets').insert({
+        shot_number: shotNum, category: cat, file_name: file.name, file_url: url,
+        uploaded_by: document.getElementById('activeUser').value
+      });
+      if (dbErr) return alert('Ошибка БД: ' + dbErr.message);
+      toast(`Файл привязан к кадру ${shotNum}`); loadAll();
+    };
+
+    window.uploadAsset = async () => {
+      const file = document.getElementById('upFile').files[0];
+      if (!file) return alert('Выбери файл');
+      const cat = document.getElementById('upCat').value;
+      const shotNum = document.getElementById('upShot').value ? parseInt(document.getElementById('upShot').value) : null;
+      const path = `${cat}/${Date.now()}_${file.name.replace(/[^\w.\-]+/g, '_')}`;
+      const { error: upErr } = await sb.storage.from('assets').upload(path, file);
+      if (upErr) return alert('Ошибка Storage: ' + upErr.message);
+      const url = sb.storage.from('assets').getPublicUrl(path).data.publicUrl;
+      const { error: dbErr } = await sb.from('assets').insert({
+        shot_number: shotNum, category: cat, file_name: file.name, file_url: url,
+        uploaded_by: document.getElementById('activeUser').value
+      });
+      if (dbErr) return alert('Ошибка БД: ' + dbErr.message);
       toast('Файл загружен'); loadAll();
     };
+
     window.deleteAsset = async (id) => {
-      if (!confirm('Удалить запись о файле?')) return;
+      if (!confirm('Удалить файл из базы и хранилища?')) return;
+      const item = assets.find(a => a.id === id);
+      if (item && item.file_url && item.file_url.includes('/object/public/assets/')) {
+        const storagePath = decodeURIComponent(item.file_url.split('/object/public/assets/')[1]);
+        await sb.storage.from('assets').remove([storagePath]);
+      }
       await sb.from('assets').delete().eq('id', id);
-      toast('Удалено'); loadAll();
+      toast('Файл удалён'); loadAll();
+    };
+
+    /* MODALS */
+    window.openShotModal = (id = null) => {
+      const s = id ? shots.find(x => x.id === id) : {};
+      const curStage = id ? getStage(s) : 'script';
+      const curIdx = stageIdx(curStage);
+      openModal(`
+        <div class="modal-top">
+          <h3>${id ? 'Редактировать кадр' : 'Новый кадр'}</h3>
+          <button class="btn secondary btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ms_stage" value="${curStage}" />
+          <div class="field"><label>Этап конвейера</label>
+            <div class="pipeline-bar" id="ms_pipe">
+              ${STAGES.map((st, i) => `<button type="button" class="${i < curIdx ? 'past' : i === curIdx ? 'picked' : ''}" onclick="pickModalStage('${st.id}')">${st.label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="two">
+            <div class="field"><label>№ кадра</label><input id="ms_num" type="number" min="1" value="${s.shot_number || (shots.length ? Math.max(...shots.map(x=>x.shot_number))+1 : 1)}" /></div>
+            <div class="field"><label>Таймкод</label><input id="ms_tc" value="${esc(s.timecode||'')}" placeholder="0:00–0:06" /></div>
+          </div>
+          <div class="field"><label>Название кадра</label><input id="ms_title" value="${esc(s.title||'')}" placeholder="Крупный план — реакция" /></div>
+          <div class="two">
+            <div class="field"><label>Выпуск</label>
+              <select id="ms_ep">
+                <option value="">— Без выпуска —</option>
+                ${episodes.map(e => `<option value="${e.id}" ${s.episode_id===e.id?'selected':''}>${esc(e.title)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Исполнитель</label>
+              <select id="ms_as">
+                <option value="Михаил" ${(s.assignee||document.getElementById('activeUser').value)==='Михаил'?'selected':''}>Михаил</option>
+                <option value="Константин" ${s.assignee==='Константин'?'selected':''}>Константин</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Реплика / диалог</label><textarea id="ms_dlg" rows="2">${esc(s.dialogue||'')}</textarea></div>
+          <div class="field"><label>Промпт кадра (Nano Banana / PNG)</label><textarea id="ms_ip" rows="3">${esc(s.image_prompt||'')}</textarea></div>
+          <div class="field"><label>Промпт видео (Veo / Flow)</label><textarea id="ms_vp" rows="3">${esc(s.video_prompt||'')}</textarea></div>
+          <div class="field"><label>Заметки</label><textarea id="ms_nt" rows="2">${esc(s.notes||'')}</textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" onclick="closeModal()">Отмена</button>
+          <button class="btn primary" onclick="saveShot(${id||'null'})">Сохранить кадр</button>
+        </div>
+      `);
+    };
+    window.pickModalStage = (stId) => {
+      document.getElementById('ms_stage').value = stId;
+      const idx = stageIdx(stId);
+      [...document.getElementById('ms_pipe').children].forEach((b, i) => {
+        b.className = i < idx ? 'past' : i === idx ? 'picked' : '';
+      });
+    };
+    window.saveShot = async (id) => {
+      const st = document.getElementById('ms_stage').value;
+      const payload = {
+        shot_number: parseInt(document.getElementById('ms_num').value) || 1,
+        timecode: document.getElementById('ms_tc').value.trim(),
+        title: document.getElementById('ms_title').value.trim(),
+        episode_id: document.getElementById('ms_ep').value ? parseInt(document.getElementById('ms_ep').value) : null,
+        assignee: document.getElementById('ms_as').value,
+        stage: st, status: st,
+        dialogue: document.getElementById('ms_dlg').value.trim(),
+        image_prompt: document.getElementById('ms_ip').value.trim(),
+        video_prompt: document.getElementById('ms_vp').value.trim(),
+        notes: document.getElementById('ms_nt').value.trim(),
+        updated_by: document.getElementById('activeUser').value,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.title) return alert('Введи название кадра');
+      const r = id ? await sb.from('shots').update(payload).eq('id', id) : await sb.from('shots').insert(payload);
+      if (r.error) return alert(r.error.message);
+      closeModal(); toast('Кадр сохранён'); loadAll();
+    };
+    window.deleteShot = async (id) => {
+      if (!confirm('Удалить этот кадр?')) return;
+      await sb.from('shots').delete().eq('id', id);
+      toast('Кадр удалён'); loadAll();
     };
 
     window.openEpisodeModal = (id = null) => {
       const e = id ? episodes.find(x => x.id === id) : {};
-      const m = document.getElementById('episodeModal');
-      m.innerHTML = `<div class="modal"><h3>${id?'Редактировать мультфильм':'Новый мультфильм'}</h3>
-        <div class="field"><label>Название</label><input id="m_ep_t" class="input" value="${esc(e.title||'')}" /></div>
-        <div class="field"><label>Описание</label><textarea id="m_ep_d" class="input" rows="2">${esc(e.description||'')}</textarea></div>
-        <div class="field"><label>Сценарий (60–90 сек)</label><textarea id="m_ep_sc" class="input" rows="5">${esc(e.script_text||'')}</textarea></div>
-        <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="field"><label>Статус</label><select id="m_ep_st" class="input">${Object.entries(EP_STATUS).map(([k,v])=>`<option value="${k}" ${(e.status||'in_production')===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
-          <div class="field"><label>Дата публикации</label><input id="m_ep_dt" type="date" class="input" value="${e.target_date||''}" /></div>
+      openModal(`
+        <div class="modal-top">
+          <h3>${id ? 'Редактировать выпуск' : 'Новый выпуск'}</h3>
+          <button class="btn secondary btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div class="row" style="justify-content:flex-end;margin-top:12px;">
-          <button class="btn btn-ghost" onclick="closeM('episodeModal')">Отмена</button>
-          <button class="btn" onclick="saveEp(${id||'null'})">Сохранить</button>
-        </div></div>`;
-      m.classList.remove('hidden');
+        <div class="modal-body">
+          <div class="field"><label>Название выпуска</label><input id="me_t" value="${esc(e.title||'')}" /></div>
+          <div class="two">
+            <div class="field"><label>Статус</label>
+              <select id="me_st">${Object.entries(EP_STATUS).map(([k,v])=>`<option value="${k}" ${(e.status||'in_production')===k?'selected':''}>${v.label}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>Вселенная</label>
+              <select id="me_u"><option value="">— Не выбрана —</option>${universes.map(u=>`<option value="${u.id}" ${e.universe_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field"><label>Дедлайн / публикация</label><input id="me_dt" type="date" value="${e.target_date||''}" /></div>
+            <div class="field"><label>Ответственный</label>
+              <select id="me_ow">
+                <option value="Михаил" ${(e.owner||'Михаил')==='Михаил'?'selected':''}>Михаил</option>
+                <option value="Константин" ${e.owner==='Константин'?'selected':''}>Константин</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Обложка (загрузить картинку)</label><input id="me_cov" type="file" accept="image/*" /></div>
+          <div class="field"><label>Краткое описание</label><textarea id="me_d" rows="2">${esc(e.description||'')}</textarea></div>
+          <div class="field"><label>Сценарий выпуска (60–90 сек)</label><textarea id="me_sc" rows="6">${esc(e.script_text||'')}</textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" onclick="closeModal()">Отмена</button>
+          <button class="btn primary" onclick="saveEpisode(${id||'null'})">Сохранить выпуск</button>
+        </div>
+      `);
     };
-    window.saveEp = async (id) => {
-      const p = { title: document.getElementById('m_ep_t').value.trim(), description: document.getElementById('m_ep_d').value.trim(), script_text: document.getElementById('m_ep_sc').value.trim(), status: document.getElementById('m_ep_st').value, target_date: document.getElementById('m_ep_dt').value || null, updated_at: new Date().toISOString() };
-      if (!p.title) return alert('Введи название');
+    window.saveEpisode = async (id) => {
+      let cover_url = id ? (episodes.find(x => x.id === id)?.cover_url || '') : '';
+      const f = document.getElementById('me_cov').files[0];
+      if (f) {
+        const path = `covers/${Date.now()}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
+        const { error: ue } = await sb.storage.from('assets').upload(path, f);
+        if (ue) return alert('Ошибка обложки: ' + ue.message);
+        cover_url = sb.storage.from('assets').getPublicUrl(path).data.publicUrl;
+      }
+      const p = {
+        title: document.getElementById('me_t').value.trim(),
+        status: document.getElementById('me_st').value,
+        universe_id: document.getElementById('me_u').value ? parseInt(document.getElementById('me_u').value) : null,
+        target_date: document.getElementById('me_dt').value || null,
+        owner: document.getElementById('me_ow').value,
+        description: document.getElementById('me_d').value.trim(),
+        script_text: document.getElementById('me_sc').value.trim(),
+        cover_url, updated_at: new Date().toISOString()
+      };
+      if (!p.title) return alert('Введи название выпуска');
       const r = id ? await sb.from('episodes').update(p).eq('id', id) : await sb.from('episodes').insert(p);
       if (r.error) return alert(r.error.message);
-      closeM('episodeModal'); toast('Сохранено'); loadAll();
+      closeModal(); toast('Выпуск сохранён'); loadAll();
     };
-
-    window.openUniverseModal = (id = null) => {
-      const u = id ? universes.find(x => x.id === id) : {};
-      const m = document.getElementById('universeModal');
-      m.innerHTML = `<div class="modal"><h3>${id?'Редактировать вселенную':'Новая вселенная'}</h3>
-        <div class="field"><label>Название</label><input id="m_u_n" class="input" value="${esc(u.name||'')}" /></div>
-        <div class="field"><label>Год действия</label><input id="m_u_y" class="input" value="${esc(u.year_setting||'2026')}" /></div>
-        <div class="field"><label>История и описание</label><textarea id="m_u_h" class="input" rows="3">${esc(u.history||'')}</textarea></div>
-        <div class="field"><label>Правила мира</label><textarea id="m_u_r" class="input" rows="2">${esc(u.world_rules||'')}</textarea></div>
-        <div class="field"><label>Палитра</label><input id="m_u_p" class="input" value="${esc(u.palette||'')}" /></div>
-        <div class="row" style="justify-content:flex-end;margin-top:12px;">
-          <button class="btn btn-ghost" onclick="closeM('universeModal')">Отмена</button>
-          <button class="btn" onclick="saveUniv(${id||'null'})">Сохранить</button>
-        </div></div>`;
-      m.classList.remove('hidden');
-    };
-    window.saveUniv = async (id) => {
-      const p = { name: document.getElementById('m_u_n').value.trim(), year_setting: document.getElementById('m_u_y').value.trim(), history: document.getElementById('m_u_h').value.trim(), world_rules: document.getElementById('m_u_r').value.trim(), palette: document.getElementById('m_u_p').value.trim() };
-      const r = id ? await sb.from('universes').update(p).eq('id', id) : await sb.from('universes').insert(p);
-      if (r.error) return alert(r.error.message);
-      closeM('universeModal'); toast('Сохранено'); loadAll();
+    window.deleteEpisode = async (id) => {
+      if (!confirm('Удалить выпуск? Кадры останутся в базе.')) return;
+      await sb.from('episodes').delete().eq('id', id);
+      toast('Удалено'); loadAll();
     };
 
     window.openCharModal = (id = null) => {
       const c = id ? characters.find(x => x.id === id) : {};
-      const m = document.getElementById('charModal');
-      m.innerHTML = `<div class="modal"><h3>${id?'Паспорт персонажа':'Новый персонаж'}</h3>
-        <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="field"><label>Имя</label><input id="m_c_n" class="input" value="${esc(c.name||'')}" /></div>
-          <div class="field"><label>Возраст</label><input id="m_c_a" class="input" value="${esc(c.age||'')}" /></div>
+      openModal(`
+        <div class="modal-top">
+          <h3>${id ? 'Паспорт персонажа' : 'Новый персонаж'}</h3>
+          <button class="btn secondary btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div class="field"><label>Профессия / роль</label><input id="m_c_p" class="input" value="${esc(c.profession||'')}" /></div>
-        <div class="field"><label>Биография и характер</label><textarea id="m_c_b" class="input" rows="2">${esc(c.bio||'')}</textarea></div>
-        <div class="field"><label>Загрузить аватар</label><input id="m_c_f" type="file" accept="image/*" /></div>
-        <div class="field"><label>Промпт внешности (EN)</label><textarea id="m_c_en" class="input" rows="3">${esc(c.prompt_en||c.appearance_prompt||'')}</textarea></div>
-        <div class="field"><label>Промпт внешности (RU)</label><textarea id="m_c_ru" class="input" rows="2">${esc(c.prompt_ru||'')}</textarea></div>
-        <div class="field"><label>Голос (Voice ID)</label><input id="m_c_v" class="input" value="${esc(c.voice_id||'')}" /></div>
-        <div class="row" style="justify-content:flex-end;margin-top:12px;">
-          <button class="btn btn-ghost" onclick="closeM('charModal')">Отмена</button>
-          <button class="btn" onclick="saveChar(${id||'null'})">Сохранить</button>
-        </div></div>`;
-      m.classList.remove('hidden');
+        <div class="modal-body">
+          <div class="two">
+            <div class="field"><label>Имя</label><input id="mc_n" value="${esc(c.name||'')}" /></div>
+            <div class="field"><label>Возраст</label><input id="mc_a" value="${esc(c.age||'')}" /></div>
+          </div>
+          <div class="two">
+            <div class="field"><label>Профессия / роль</label><input id="mc_p" value="${esc(c.profession||c.role||'')}" /></div>
+            <div class="field"><label>Вселенная</label>
+              <select id="mc_u"><option value="">— Не выбрана —</option>${universes.map(u=>`<option value="${u.id}" ${c.universe_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="field"><label>Загрузить изображение образа</label><input id="mc_f" type="file" accept="image/*" /></div>
+          <div class="field"><label>Характер и биография</label><textarea id="mc_b" rows="2">${esc(c.bio||'')}</textarea></div>
+          <div class="field"><label>Промпт внешности (EN)</label><textarea id="mc_en" rows="3">${esc(c.prompt_en||c.appearance_prompt||'')}</textarea></div>
+          <div class="field"><label>Промпт внешности (RU)</label><textarea id="mc_ru" rows="2">${esc(c.prompt_ru||'')}</textarea></div>
+          <div class="two">
+            <div class="field"><label>Голос (ElevenLabs Voice ID)</label><input id="mc_v" value="${esc(c.voice_id||'')}" /></div>
+            <div class="field"><label>Тембр / заметки по подаче</label><input id="mc_tm" value="${esc(c.timbre||c.voice_notes||'')}" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" onclick="closeModal()">Отмена</button>
+          <button class="btn primary" onclick="saveChar(${id||'null'})">Сохранить паспорт</button>
+        </div>
+      `);
     };
     window.saveChar = async (id) => {
-      const f = document.getElementById('m_c_f').files[0];
-      let avatar_url = id ? characters.find(x => x.id === id).avatar_url : '';
+      let avatar_url = id ? (characters.find(x => x.id === id)?.avatar_url || '') : '';
+      const f = document.getElementById('mc_f').files[0];
       if (f) {
-        const path = `characters/${Date.now()}_${f.name}`;
-        await sb.storage.from('assets').upload(path, f);
+        const path = `characters/${Date.now()}_${f.name.replace(/[^\w.\-]+/g, '_')}`;
+        const { error: ue } = await sb.storage.from('assets').upload(path, f);
+        if (ue) return alert('Ошибка фото: ' + ue.message);
         avatar_url = sb.storage.from('assets').getPublicUrl(path).data.publicUrl;
       }
       const p = {
-        name: document.getElementById('m_c_n').value.trim(), age: document.getElementById('m_c_a').value.trim(),
-        profession: document.getElementById('m_c_p').value.trim(), bio: document.getElementById('m_c_b').value.trim(),
-        prompt_en: document.getElementById('m_c_en').value.trim(), prompt_ru: document.getElementById('m_c_ru').value.trim(),
-        voice_id: document.getElementById('m_c_v').value.trim(), avatar_url
+        name: document.getElementById('mc_n').value.trim(),
+        age: document.getElementById('mc_a').value.trim(),
+        profession: document.getElementById('mc_p').value.trim(),
+        universe_id: document.getElementById('mc_u').value ? parseInt(document.getElementById('mc_u').value) : null,
+        bio: document.getElementById('mc_b').value.trim(),
+        prompt_en: document.getElementById('mc_en').value.trim(),
+        appearance_prompt: document.getElementById('mc_en').value.trim(),
+        prompt_ru: document.getElementById('mc_ru').value.trim(),
+        voice_id: document.getElementById('mc_v').value.trim(),
+        timbre: document.getElementById('mc_tm').value.trim(),
+        avatar_url, updated_by: document.getElementById('activeUser').value, updated_at: new Date().toISOString()
       };
+      if (!p.name) return alert('Введи имя персонажа');
       const r = id ? await sb.from('characters').update(p).eq('id', id) : await sb.from('characters').insert(p);
       if (r.error) return alert(r.error.message);
-      closeM('charModal'); toast('Паспорт сохранён'); loadAll();
+      closeModal(); toast('Паспорт сохранён'); loadAll();
+    };
+    window.deleteChar = async (id) => {
+      if (!confirm('Удалить персонажа?')) return;
+      await sb.from('characters').delete().eq('id', id);
+      toast('Удалено'); loadAll();
     };
 
-    window.openShotModal = (id = null) => {
-      const s = id ? shots.find(x => x.id === id) : {};
-      const m = document.getElementById('shotModal');
-      m.innerHTML = `<div class="modal"><h3>${id?'Редактировать кадр':'Новый кадр'}</h3>
-        <div class="grid-2" style="grid-template-columns:90px 1fr;gap:10px;">
-          <div class="field"><label>№</label><input id="m_s_n" type="number" class="input" value="${s.shot_number || shots.length + 1}" /></div>
-          <div class="field"><label>Название</label><input id="m_s_t" class="input" value="${esc(s.title||'')}" /></div>
+    window.openUniverseModal = (id = null) => {
+      const u = id ? universes.find(x => x.id === id) : {};
+      openModal(`
+        <div class="modal-top">
+          <h3>${id ? 'Редактировать вселенную' : 'Новая вселенная'}</h3>
+          <button class="btn secondary btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div class="field"><label>Реплика</label><textarea id="m_s_d" class="input" rows="2">${esc(s.dialogue||'')}</textarea></div>
-        <div class="field"><label>Промпт кадра</label><textarea id="m_s_i" class="input" rows="3">${esc(s.image_prompt||'')}</textarea></div>
-        <div class="field"><label>Промпт видео</label><textarea id="m_s_v" class="input" rows="3">${esc(s.video_prompt||'')}</textarea></div>
-        <div class="row" style="justify-content:flex-end;margin-top:12px;">
-          <button class="btn btn-ghost" onclick="closeM('shotModal')">Отмена</button>
-          <button class="btn" onclick="saveShot(${id||'null'})">Сохранить</button>
-        </div></div>`;
-      m.classList.remove('hidden');
+        <div class="modal-body">
+          <div class="two">
+            <div class="field"><label>Название</label><input id="mu_n" value="${esc(u.name||'')}" /></div>
+            <div class="field"><label>Год действия</label><input id="mu_y" value="${esc(u.year_setting||'2026')}" /></div>
+          </div>
+          <div class="field"><label>Локация / страна</label><input id="mu_l" value="${esc(u.location||'')}" /></div>
+          <div class="field"><label>История и описание</label><textarea id="mu_h" rows="3">${esc(u.history||'')}</textarea></div>
+          <div class="field"><label>Правила и ограничения</label><textarea id="mu_r" rows="2">${esc(u.world_rules||'')}</textarea></div>
+          <div class="field"><label>Цветовая палитра</label><input id="mu_p" value="${esc(u.palette||'')}" /></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn secondary" onclick="closeModal()">Отмена</button>
+          <button class="btn primary" onclick="saveUniverse(${id||'null'})">Сохранить</button>
+        </div>
+      `);
     };
-    window.saveShot = async (id) => {
-      const p = { shot_number: parseInt(document.getElementById('m_s_n').value)||1, title: document.getElementById('m_s_t').value.trim(), dialogue: document.getElementById('m_s_d').value.trim(), image_prompt: document.getElementById('m_s_i').value.trim(), video_prompt: document.getElementById('m_s_v').value.trim() };
-      const r = id ? await sb.from('shots').update(p).eq('id', id) : await sb.from('shots').insert(p);
+    window.saveUniverse = async (id) => {
+      const p = {
+        name: document.getElementById('mu_n').value.trim(),
+        year_setting: document.getElementById('mu_y').value.trim(),
+        location: document.getElementById('mu_l').value.trim(),
+        history: document.getElementById('mu_h').value.trim(),
+        world_rules: document.getElementById('mu_r').value.trim(),
+        palette: document.getElementById('mu_p').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      if (!p.name) return alert('Введи название');
+      const r = id ? await sb.from('universes').update(p).eq('id', id) : await sb.from('universes').insert(p);
       if (r.error) return alert(r.error.message);
-      closeM('shotModal'); toast('Сохранено'); loadAll();
+      closeModal(); toast('Вселенная сохранена'); loadAll();
     };
+    window.deleteUniverse = async (id) => {
+      if (!confirm('Удалить вселенную?')) return;
+      await sb.from('universes').delete().eq('id', id);
+      toast('Удалено'); loadAll();
+    };
+
+    document.getElementById('activeUser').onchange = () => { if (currentPage === 'home') render(); };
 
     function subscribeRT() {
-      sb.channel('kadr-rt')
+      sb.channel('kadr-studio-rt')
         .on('postgres_changes', { event: '*', schema: 'public' }, loadAll)
         .subscribe();
     }
