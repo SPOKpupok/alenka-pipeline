@@ -30,6 +30,10 @@
       --muted: #646b7d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
@@ -44,14 +48,25 @@
     .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
 
     /* Layout */
-    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
     .sidebar {
       width: 248px; flex-shrink: 0; background: var(--sidebar);
       border-right: 1px solid var(--border); padding: 18px 12px;
-      display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
     }
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
     .logo { display: flex; align-items: center; gap: 10px; padding: 6px 10px 16px; font-weight: 800; font-size: 18px; }
-    .logo-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--orange); display: inline-block; }
+    .logo-dot { width: 12px; height: 12px; border-radius: 4px; background: var(--orange); display: inline-block; flex-shrink: 0; }
     .nav-btn {
       width: 100%; text-align: left; background: transparent; border: none; color: var(--muted);
       padding: 9px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13.5px;
@@ -61,18 +76,33 @@
     .nav-btn.active { background: rgba(249,115,22,0.14); color: var(--orange); }
     .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
 
-    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--sidebar); position: sticky; top: 0; z-index: 15;
+      padding: 14px 20px; border-bottom: 1px solid var(--border);
+      background: var(--sidebar); position: sticky; top: 0; z-index: 15;
+      max-width: 100%;
     }
     .mobile-menu-btn { display: none; background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
-    .content { padding: 24px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    .content {
+      padding: 20px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
 
     /* Components */
     .btn {
       background: var(--orange); color: #fff; border: none; border-radius: 10px;
       padding: 9px 16px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      white-space: nowrap;
     }
     .btn:hover { background: var(--orange-hover); }
     .btn-purple { background: var(--purple); }
@@ -91,10 +121,13 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .muted { color: var(--muted); font-size: 12.5px; }
@@ -106,13 +139,8 @@
 
     .bar { width: 100%; height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--emerald); transition: width 0.25s; }
-    .prompt-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; max-height: 110px; overflow-y: auto; }
+    .prompt-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; max-height: 110px; overflow-y: auto; word-break: break-word; }
     .avatar { width: 100%; height: 210px; object-fit: cover; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); }
-
-    .hero-idea {
-      background: linear-gradient(135deg, rgba(249,115,22,0.14), rgba(139,92,246,0.14));
-      border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 20px;
-    }
 
     /* Modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -125,7 +153,8 @@
       .sidebar.open { left: 0; }
       .mobile-menu-btn { display: inline-block; }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .content { padding: 16px; }
+      .content { padding: 14px; }
+      .topbar { padding: 12px 14px; }
     }
   </style>
 </head>
@@ -150,7 +179,6 @@
       <button class="nav-btn active" data-page="home">🏠 Главная</button>
       <button class="nav-btn" data-page="universes">🌍 Вселенные</button>
       <button class="nav-btn" data-page="characters">🎭 Персонажи</button>
-      <button class="nav-btn" data-page="ideas">💡 Генератор идей</button>
       <button class="nav-btn" data-page="scripts">📝 Сценарная мастерская</button>
       <button class="nav-btn" data-page="storyboard">🎞 Раскадровка</button>
       <button class="nav-btn" data-page="aiproduction">🤖 AI-продакшен</button>
@@ -175,7 +203,7 @@
       <header class="topbar">
         <div class="row">
           <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
-          <strong id="pageTitle" style="font-size:17px;">Главная — рабочий стол режиссёра</strong>
+          <strong id="pageTitle" style="font-size:16px;">Главная — рабочий стол режиссёра</strong>
         </div>
         <div class="row">
           <button class="btn btn-sm" onclick="openEpisodeModal()">+ Мультфильм</button>
@@ -195,14 +223,12 @@
   <div id="toast" class="toast">Готово</div>
 
   <script>
-    // URL и Publishable Key (данные закрыты RLS внутри Supabase)
     const SUPABASE_URL = 'https://utzpkyqjfatimjqhogby.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_8C5ZkXAS_M-bVAYfDMH9yQ_c9mxvK8U';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let universes = [], characters = [], episodes = [], shots = [], assets = [], ideas = [];
+    let universes = [], characters = [], episodes = [], shots = [], assets = [];
     let currentPage = 'home';
-    let ideaOfDay = null;
 
     const STAGES = {
       script: 'Сценарий', voice: 'Озвучка', keyframe: 'Ключевой кадр',
@@ -245,12 +271,11 @@
     // Navigation
     const TITLES = {
       home: 'Главная — рабочий стол режиссёра', universes: 'Конструктор вселенных',
-      characters: 'Библиотека персонажей', ideas: 'Генератор идей',
-      scripts: 'Сценарная мастерская', storyboard: 'Раскадровка',
-      aiproduction: 'AI-продакшен', voice: 'Голосовая студия',
-      production: 'Производство', references: 'Референсы и медиа',
-      analytics: 'Аналитика студии', favorites: 'Избранное',
-      archive: 'Архив', settings: 'Настройки'
+      characters: 'Библиотека персонажей', scripts: 'Сценарная мастерская',
+      storyboard: 'Раскадровка', aiproduction: 'AI-продакшен',
+      voice: 'Голосовая студия', production: 'Производство',
+      references: 'Референсы и медиа', analytics: 'Аналитика студии',
+      favorites: 'Избранное', archive: 'Архив', settings: 'Настройки'
     };
     function go(page) {
       currentPage = page;
@@ -263,44 +288,16 @@
 
     // Load DB
     async function loadAll() {
-      const [u, c, e, s, a, i] = await Promise.all([
+      const [u, c, e, s, a] = await Promise.all([
         sb.from('universes').select('*').order('id', { ascending: true }),
         sb.from('characters').select('*').order('name', { ascending: true }),
         sb.from('episodes').select('*').order('updated_at', { ascending: false }),
         sb.from('shots').select('*').order('shot_number', { ascending: true }),
-        sb.from('assets').select('*').order('created_at', { ascending: false }),
-        sb.from('ideas').select('*').order('created_at', { ascending: false })
+        sb.from('assets').select('*').order('created_at', { ascending: false })
       ]);
       universes = u.data || []; characters = c.data || []; episodes = e.data || [];
-      shots = s.data || []; assets = a.data || []; ideas = i.data || [];
-      if (!ideaOfDay) rollIdea();
+      shots = s.data || []; assets = a.data || [];
       render();
-    }
-
-    function rollIdea() {
-      const ch = characters[Math.floor(Math.random() * characters.length)];
-      const hooks = [
-        'Герой сталкивается с новым правилом 2026 года и пытается решить проблему в лоб.',
-        'Обычный бытовой спор в очереди превращается в расследование века.',
-        'Технология будущего внезапно ломается в самый неподходящий момент.'
-      ];
-      const twists = [
-        'Выясняется, что сам герой случайно нажал не ту кнопку с самого начала.',
-        'Неожиданную развязку приносит персонаж, который весь ролик молчал.'
-      ];
-      ideaOfDay = {
-        title: `Концепция: ${ch ? ch.name : 'Новый герой'} и сбой системы`,
-        hook: hooks[Math.floor(Math.random() * hooks.length)],
-        twist: twists[Math.floor(Math.random() * twists.length)],
-        character_id: ch ? ch.id : null,
-        universe_id: ch ? ch.universe_id : (universes[0]?.id || null)
-      };
-    }
-
-    async function saveIdeaObj(obj) {
-      const { error } = await sb.from('ideas').insert({ ...obj, status: 'saved' });
-      if (error) return alert(error.message);
-      toast('Идея сохранена в базу!'); loadAll();
     }
 
     // RENDER ROUTER
@@ -309,7 +306,6 @@
       if (currentPage === 'home') return renderHome(el);
       if (currentPage === 'universes') return renderUniverses(el);
       if (currentPage === 'characters') return renderCharacters(el);
-      if (currentPage === 'ideas') return renderIdeas(el);
       if (currentPage === 'scripts') return renderScripts(el);
       if (currentPage === 'storyboard' || currentPage === 'aiproduction' || currentPage === 'production') return renderShotsPage(el);
       if (currentPage === 'voice') return renderVoice(el);
@@ -329,21 +325,7 @@
       el.innerHTML = `
         <div class="row" style="margin-bottom:20px;">
           <button class="btn btn-lg" onclick="openEpisodeModal()">🎬 Создать новый мультфильм</button>
-          <button class="btn btn-purple btn-lg" onclick="go('ideas')">💡 Придумать идею</button>
-          <button class="btn btn-ghost btn-lg" onclick="openCharModal()">🎭 Создать персонажа</button>
-        </div>
-
-        <div class="hero-idea">
-          <div class="between">
-            <span class="badge b-orange">ИДЕЯ ДНЯ</span>
-            <div class="row">
-              <button class="btn btn-ghost btn-sm" onclick="rollIdea();render()">Новая идея</button>
-              <button class="btn btn-emerald btn-sm" onclick="saveIdeaObj(ideaOfDay)">Сохранить</button>
-            </div>
-          </div>
-          <h3 style="margin:10px 0 6px;">${esc(ideaOfDay?.title)}</h3>
-          <div style="font-size:14px;"><strong>Завязка:</strong> ${esc(ideaOfDay?.hook)}</div>
-          <div style="font-size:14px;margin-top:4px;"><strong>Поворот:</strong> ${esc(ideaOfDay?.twist)}</div>
+          <button class="btn btn-purple btn-lg" onclick="openCharModal()">🎭 Создать персонажа</button>
         </div>
 
         <div class="grid-4" style="margin-bottom:22px;">
@@ -410,23 +392,13 @@
         </div>`).join('')}</div>`;
     }
 
-    function renderIdeas(el) {
-      el.innerHTML = `<div class="hero-idea">
-        <div class="between"><strong>Сгенерированная идея</strong><div class="row"><button class="btn btn-ghost btn-sm" onclick="rollIdea();render()">Сгенерировать ещё</button><button class="btn btn-emerald btn-sm" onclick="saveIdeaObj(ideaOfDay)">Сохранить в БД</button></div></div>
-        <h3 style="margin:8px 0;">${esc(ideaOfDay?.title)}</h3>
-        <div>${esc(ideaOfDay?.hook)}</div><div class="muted" style="margin-top:6px;">Поворот: ${esc(ideaOfDay?.twist)}</div>
-      </div>
-      <h3 style="margin-bottom:12px;">Сохранённые идеи (${ideas.length})</h3>
-      <div class="grid-3">${ideas.map(i => `<div class="card"><strong>${esc(i.title)}</strong><div style="font-size:13px;">${esc(i.hook)}</div><div class="muted">${esc(i.twist)}</div></div>`).join('')}</div>`;
-    }
-
     function renderScripts(el) {
       el.innerHTML = `<div class="between" style="margin-bottom:16px;"><h2>Сценарная мастерская</h2><button class="btn btn-sm" onclick="openEpisodeModal()">+ Новый сценарий / проект</button></div>
       <div class="grid-2">${episodes.map(e => `<div class="card">
         <div class="between"><strong>${esc(e.title)}</strong><span class="badge ${(EP_STATUS[e.status]||EP_STATUS.idea)[1]}">${(EP_STATUS[e.status]||EP_STATUS.idea)[0]}</span></div>
         <div class="prompt-box" style="max-height:160px;">${esc(e.script_text || 'Сценарий пока пуст — нажми «Редактировать».')}</div>
         <div class="row"><button class="btn btn-ghost btn-sm" onclick="copy(episodes.find(x=>x.id===${e.id}).script_text)">Копировать</button><button class="btn btn-sm" onclick="openEpisodeModal(${e.id})">Редактировать</button></div>
-      </div>`).join('')}</div>`;
+      </div>`).join('') || `<div class="muted">Пока нет ни одного сценария. Нажми «+ Новый сценарий / проект».</div>`}</div>`;
     }
 
     function renderShotsPage(el) {
@@ -441,7 +413,7 @@
           <button class="btn btn-ghost btn-sm" onclick="copy(shots.find(x=>x.id===${s.id}).video_prompt)">Промпт видео</button>
           <button class="btn btn-sm" onclick="openShotModal(${s.id})">Изменить</button>
         </div>
-      </div>`).join('')}</div>`;
+      </div>`).join('') || `<div class="muted">Пока нет ни одного кадра.</div>`}</div>`;
     }
 
     function renderVoice(el) {
@@ -475,7 +447,7 @@
         <div class="card"><div class="muted">Всего проектов</div><strong style="font-size:28px;">${episodes.length}</strong></div>
         <div class="card"><div class="muted">Всего кадров</div><strong style="font-size:28px;">${shots.length}</strong></div>
         <div class="card"><div class="muted">Загружено файлов</div><strong style="font-size:28px;">${assets.length}</strong></div>
-        <div class="card"><div class="muted">Идей в банке</div><strong style="font-size:28px;">${ideas.length}</strong></div>
+        <div class="card"><div class="muted">Персонажей</div><strong style="font-size:28px;">${characters.length}</strong></div>
       </div>`;
     }
 
