@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Pipeline — Алёнка</title>
+  <title>AlenkAI Studio — Pipeline</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -18,6 +18,7 @@
       --green: #30a46c;
       --blue: #3b82f6;
       --amber: #f5a623;
+      --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,314 +28,212 @@
       min-height: 100vh;
       line-height: 1.45;
     }
-    button, input, textarea, select {
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text);
-    }
+    button, input, textarea, select { font-family: inherit; font-size: 14px; color: var(--text); }
     .hidden { display: none !important; }
 
-    /* Auth Screen */
-    .auth-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .auth-box {
-      width: 100%;
-      max-width: 380px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-    }
+    /* Auth */
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-box { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
     .auth-box h1 { font-size: 22px; margin-bottom: 6px; }
     .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .input {
-      width: 100%;
-      background: #0c0e12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      outline: none;
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .input, textarea.input {
+      width: 100%; background: #0c0e12; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; outline: none; resize: vertical;
     }
     .input:focus { border-color: var(--accent); }
-    .btn {
-      background: var(--accent);
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
+    .btn { background: var(--accent); border: none; border-radius: 10px; padding: 9px 15px; font-weight: 600; cursor: pointer; transition: 0.15s; }
     .btn:hover { background: var(--accent-hover); }
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-ghost:hover { background: var(--card-hover); }
+    .btn-danger { background: rgba(229,72,77,0.15); color: #ff8b8e; border: 1px solid rgba(229,72,77,0.35); }
+    .btn-danger:hover { background: rgba(229,72,77,0.28); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .error-msg { color: #ff6b6b; font-size: 13px; margin-top: 10px; }
 
-    /* Layout */
+    /* Header & Layout */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 17, 21, 0.92);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15,17,21,0.92); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
+      padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
-    .badge {
-      background: rgba(229, 72, 77, 0.15);
-      color: #ff8b8e;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 99px;
-      font-weight: 600;
-    }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 600; display: inline-block; }
+    .b-red { background: rgba(229,72,77,0.15); color: #ff8b8e; }
+    .b-green { background: rgba(48,164,108,0.18); color: #6ee7b7; }
+    .b-blue { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    .b-amber { background: rgba(245,166,35,0.18); color: #fcd34d; }
+    .b-purple { background: rgba(139,92,246,0.18); color: #c4b5fd; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .tab {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; }
+    .tab { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; cursor: pointer; color: var(--muted); font-weight: 600; }
     .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .progress-bar-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .bar {
-      flex: 1;
-      min-width: 200px;
-      height: 8px;
-      background: #0c0e12;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .bar-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+    .section-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-head h2 { font-size: 18px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .shots-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
     }
-    .shot-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .shot-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .shot-num {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .shot-title { font-weight: 700; font-size: 15px; }
-    .status-select {
-      background: #0c0e12;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .prompt-block {
-      background: #0c0e12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .prompt-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .prompt-text {
-      font-size: 12px;
-      color: #d0d5dd;
-      white-space: pre-wrap;
-      max-height: 90px;
-      overflow-y: auto;
-    }
-    .shot-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: auto;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .bar { width: 100%; height: 8px; background: #0c0e12; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--green); transition: width 0.25s; }
+
+    .status-select { background: #0c0e12; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 600; }
+
+    .prompt-block { background: #0c0e12; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .prompt-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .prompt-text { font-size: 12px; color: #d0d5dd; white-space: pre-wrap; max-height: 90px; overflow-y: auto; }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat-num { font-size: 26px; font-weight: 700; margin-top: 4px; }
+
+    /* Characters */
+    .char-avatar { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; background: #0c0e12; border: 1px solid var(--border); }
 
     /* Assets */
-    .upload-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .assets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-    .asset-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .asset-preview img, .asset-preview video {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #0c0e12;
-    }
+    .upload-panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .asset-preview img, .asset-preview video { width: 100%; max-height: 210px; object-fit: cover; border-radius: 8px; background: #0c0e12; }
     .asset-preview audio { width: 100%; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    }
+    .modal h3 { font-size: 18px; margin-bottom: 14px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--green);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: 0.2s;
-      pointer-events: none;
-      z-index: 100;
+      position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px;
+      opacity: 0; transform: translateY(10px); transition: 0.2s; pointer-events: none; z-index: 100;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 600px) {
-      .shots-grid { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
       main { padding: 14px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Экран входа -->
+  <!-- Вход -->
   <div id="authView" class="auth-wrap">
     <div class="auth-box">
-      <h1>🎬 Алёнка • AI Pipeline</h1>
-      <p>Закрытый рабочий кабинет для Михаила и Константина</p>
-      <div class="field">
-        <label>Email</label>
-        <input id="emailInput" class="input" type="email" placeholder="name@example.com" />
-      </div>
-      <div class="field">
-        <label>Пароль</label>
-        <input id="passwordInput" class="input" type="password" placeholder="••••••••" />
-      </div>
+      <h1>🎬 AlenkAI Studio</h1>
+      <p>Закрытый конвейер для Михаила и Константина</p>
+      <div class="field"><label>Email</label><input id="emailInput" class="input" type="email" placeholder="name@example.com" /></div>
+      <div class="field"><label>Пароль</label><input id="passwordInput" class="input" type="password" placeholder="••••••••" /></div>
       <button id="loginBtn" class="btn" style="width:100%">Войти</button>
       <div id="authError" class="error-msg"></div>
     </div>
   </div>
 
-  <!-- Основное приложение -->
+  <!-- Основной интерфейс -->
   <div id="appView" class="hidden">
     <header>
-      <div class="brand">
-        🎬 Алёнка Pipeline <span class="badge">9:16 • 12 шотов</span>
-      </div>
+      <div class="brand">🎬 AlenkAI Studio <span class="badge b-red">Pipeline 24/7</span></div>
       <div class="header-actions">
-        <select id="userRole" class="status-select" title="Кто вносит правки">
+        <select id="currentUserRole" class="status-select" title="От чьего имени изменения">
           <option value="Михаил">Михаил</option>
           <option value="Константин">Константин</option>
         </select>
-        <button id="seedBtn" class="btn btn-ghost btn-sm hidden">Загрузить 12 кадров</button>
         <button id="logoutBtn" class="btn btn-ghost btn-sm">Выйти</button>
       </div>
     </header>
 
     <main>
       <div class="tabs">
-        <button class="tab active" data-tab="shots">📋 Кадры (12)</button>
-        <button class="tab" data-tab="assets">🗂 Общие ресурсы</button>
+        <button class="tab active" data-tab="desk">🖥 Рабочий стол</button>
+        <button class="tab" data-tab="episodes">🎬 Выпуски</button>
+        <button class="tab" data-tab="pipeline">⚙️ Конвейер</button>
+        <button class="tab" data-tab="characters">🎭 Персонажи</button>
+        <button class="tab" data-tab="assets">🗂 Ресурсы</button>
       </div>
 
-      <!-- Вкладка: Кадры -->
-      <section id="shotsTab">
-        <div class="progress-bar-wrap">
-          <div style="font-weight:600;font-size:14px;">Прогресс серии: <span id="progressText">0 / 12</span></div>
-          <div class="bar"><div id="progressFill" class="bar-fill" style="width:0%"></div></div>
-          <select id="statusFilter" class="status-select">
-            <option value="all">Все статусы</option>
-            <option value="script">Сценарий</option>
-            <option value="audio">Озвучка</option>
-            <option value="keyframe">Ключевой кадр</option>
-            <option value="video">Видео</option>
-            <option value="lipsync">Липсинк</option>
-            <option value="done">Готово</option>
+      <!-- 1. РАБОЧИЙ СТОЛ -->
+      <section id="deskTab">
+        <div class="stats-row">
+          <div class="stat-card"><div class="muted">Выпусков в производстве</div><div id="statInProd" class="stat-num">0</div></div>
+          <div class="stat-card"><div class="muted">Всего кадров</div><div id="statShots" class="stat-num">0</div></div>
+          <div class="stat-card"><div class="muted">Задачи: Михаил</div><div id="statMikhail" class="stat-num">0</div></div>
+          <div class="stat-card"><div class="muted">Задачи: Константин</div><div id="statKostya" class="stat-num">0</div></div>
+        </div>
+
+        <div class="section-head">
+          <h2>В производстве прямо сейчас</h2>
+          <button class="btn btn-sm" onclick="openEpisodeModal()">+ Новый выпуск</button>
+        </div>
+        <div id="deskEpisodesGrid" class="grid-2" style="margin-bottom:26px;"></div>
+
+        <div class="section-head">
+          <h2>Активные задачи по конвейеру</h2>
+          <select id="deskAssigneeFilter" class="status-select">
+            <option value="all">Все исполнители</option>
+            <option value="Михаил">Только Михаил</option>
+            <option value="Константин">Только Константин</option>
           </select>
         </div>
-        <div id="shotsGrid" class="shots-grid"></div>
+        <div id="deskTasksGrid" class="grid-3"></div>
       </section>
 
-      <!-- Вкладка: Ресурсы -->
+      <!-- 2. ВЫПУСКИ -->
+      <section id="episodesTab" class="hidden">
+        <div class="section-head">
+          <h2>Все выпуски</h2>
+          <button class="btn btn-sm" onclick="openEpisodeModal()">+ Создать выпуск</button>
+        </div>
+        <div id="episodesGrid" class="grid-2"></div>
+      </section>
+
+      <!-- 3. КОНВЕЙЕР (ПОЛНЫЙ ЭТАП) -->
+      <section id="pipelineTab" class="hidden">
+        <div class="section-head">
+          <h2>Конвейер кадров</h2>
+          <div class="row-actions">
+            <select id="pipeEpisodeFilter" class="status-select"></select>
+            <select id="pipeStageFilter" class="status-select">
+              <option value="all">Все этапы</option>
+            </select>
+            <select id="pipeAssigneeFilter" class="status-select">
+              <option value="all">Все исполнители</option>
+              <option value="Михаил">Михаил</option>
+              <option value="Константин">Константин</option>
+            </select>
+            <button class="btn btn-sm" onclick="openShotModal()">+ Новый кадр</button>
+          </div>
+        </div>
+        <div id="pipelineGrid" class="grid-2"></div>
+      </section>
+
+      <!-- 4. БИБЛИОТЕКА ПЕРСОНАЖЕЙ -->
+      <section id="charactersTab" class="hidden">
+        <div class="section-head">
+          <h2>Библиотека персонажей (образы и голоса)</h2>
+          <button class="btn btn-sm" onclick="openCharModal()">+ Добавить персонажа</button>
+        </div>
+        <div id="charactersGrid" class="grid-3"></div>
+      </section>
+
+      <!-- 5. ОБЩИЕ РЕСУРСЫ -->
       <section id="assetsTab" class="hidden">
         <div class="upload-panel">
           <select id="assetCategory" class="status-select">
@@ -344,238 +243,544 @@
             <option value="audio">Озвучка (MP3)</option>
             <option value="video">Видео (MP4)</option>
           </select>
-          <input id="assetShot" class="input" type="number" min="1" max="12" placeholder="Кадр #" style="width:90px" />
+          <input id="assetShot" class="input" type="number" min="1" placeholder="Кадр #" style="width:90px" />
           <input id="assetFile" type="file" accept="image/*,audio/*,video/*" style="font-size:13px;" />
           <button id="uploadBtn" class="btn btn-sm">Загрузить файл</button>
         </div>
-        <div id="assetsGrid" class="assets-grid"></div>
+        <div id="assetsGrid" class="grid-3"></div>
       </section>
     </main>
   </div>
 
-  <div id="toast" class="toast">Скопировано!</div>
+  <!-- МОДАЛКА: ВЫПУСК -->
+  <div id="episodeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="epModalTitle">Новый выпуск</h3>
+      <input type="hidden" id="epId" />
+      <div class="field"><label>Название выпуска</label><input id="epTitle" class="input" placeholder="Например: Выпуск 01 — Алёнка и самовар" /></div>
+      <div class="field"><label>Описание / синопсис</label><textarea id="epDesc" class="input" rows="3"></textarea></div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Статус</label>
+          <select id="epStatus" class="input">
+            <option value="idea">Идея</option>
+            <option value="in_production">В производстве</option>
+            <option value="editing">На монтаже</option>
+            <option value="done">Готов</option>
+            <option value="archived">Архив</option>
+          </select>
+        </div>
+        <div class="field"><label>Дедлайн</label><input id="epDate" class="input" type="date" /></div>
+      </div>
+      <div class="field">
+        <label>Ответственный</label>
+        <select id="epOwner" class="input">
+          <option value="Михаил">Михаил</option>
+          <option value="Константин">Константин</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('episodeModal')">Отмена</button>
+        <button class="btn" onclick="saveEpisode()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: КАДР -->
+  <div id="shotModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="shotModalTitle">Кадр конвейера</h3>
+      <input type="hidden" id="shotId" />
+      <div class="grid-2" style="grid-template-columns:100px 1fr;gap:10px;">
+        <div class="field"><label>№ кадра</label><input id="shotNum" class="input" type="number" min="1" /></div>
+        <div class="field"><label>Название</label><input id="shotTitle" class="input" placeholder="Комментарий к аватарке" /></div>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label>Выпуск</label><select id="shotEpisode" class="input"></select></div>
+        <div class="field"><label>Таймкод</label><input id="shotTimecode" class="input" placeholder="0:00–0:05" /></div>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label>Этап конвейера</label><select id="shotStage" class="input"></select></div>
+        <div class="field">
+          <label>Исполнитель</label>
+          <select id="shotAssignee" class="input">
+            <option value="Михаил">Михаил</option>
+            <option value="Константин">Константин</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Реплика / диалог</label><textarea id="shotDialogue" class="input" rows="2"></textarea></div>
+      <div class="field"><label>Промпт кадра (Nano Banana)</label><textarea id="shotImgPrompt" class="input" rows="3"></textarea></div>
+      <div class="field"><label>Промпт видео (Veo / Omni)</label><textarea id="shotVidPrompt" class="input" rows="3"></textarea></div>
+      <div class="field"><label>Заметки</label><textarea id="shotNotes" class="input" rows="2"></textarea></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('shotModal')">Отмена</button>
+        <button class="btn" onclick="saveShot()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ПЕРСОНАЖ -->
+  <div id="charModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="charModalTitle">Персонаж</h3>
+      <input type="hidden" id="charId" />
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label>Имя персонажа</label><input id="charName" class="input" placeholder="Алёнка" /></div>
+        <div class="field"><label>Роль / тип</label><input id="charRole" class="input" placeholder="Главная героиня" /></div>
+      </div>
+      <div class="field"><label>Ссылка на аватар (или загрузи ниже)</label><input id="charAvatarUrl" class="input" placeholder="https://..." /></div>
+      <div class="field"><label>Загрузить изображение образа</label><input id="charAvatarFile" type="file" accept="image/*" style="font-size:13px;" /></div>
+      <div class="field"><label>Промпт внешности / образа</label><textarea id="charAppearance" class="input" rows="3" placeholder="2D cartoon, красное худи СССР, веснушки..."></textarea></div>
+      <div class="field"><label>Голос (ElevenLabs Voice ID / ссылка)</label><input id="charVoiceId" class="input" placeholder="ID голоса или название" /></div>
+      <div class="field"><label>Заметки по голосу / подаче</label><textarea id="charVoiceNotes" class="input" rows="2" placeholder="Темп, эмоции, акцент..."></textarea></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal('charModal')">Отмена</button>
+        <button class="btn" onclick="saveChar()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Готово!</div>
 
   <script>
-    // ВСТАВЬ СЮДА СВОИ ДАННЫЕ ИЗ SUPABASE (Project Settings -> API)
     const SUPABASE_URL = 'https://utzpkyqjfatimjqhogby.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_8C5ZkXAS_M-bVAYfDMH9yQ_c9mxvK8U';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const STATUS_LABELS = {
-      script: 'Сценарий',
-      audio: 'Озвучка',
-      keyframe: 'Ключевой кадр',
-      video: 'Видео',
-      lipsync: 'Липсинк',
-      done: 'Готово'
+    const EP_STATUS = {
+      idea: { label: 'Идея', cls: 'b-purple' },
+      in_production: { label: 'В производстве', cls: 'b-amber' },
+      editing: { label: 'На монтаже', cls: 'b-blue' },
+      done: { label: 'Готов', cls: 'b-green' },
+      archived: { label: 'Архив', cls: 'b-red' }
     };
 
-    const INITIAL_SHOTS = [
-      { shot_number: 1, timecode: '0:00–0:05', title: 'Комментарий к аватарке', status: 'keyframe', dialogue: 'Снять фильтр «эс-эс-эс-эр»? Готово! Веснушки вернулись. Союз на месте.', image_prompt: 'Портрет Алёнки в комнате 3/4, ковёр с неоновой каймой, слева место под плашку чата.', video_prompt: 'Animate the attached 2D cartoon frame. Teenage girl Alenka looks directly into the camera lens and speaks enthusiastically in Russian with clear, natural lip-sync mouth movements, saying: "Снять фильтр «эс-эс-эс-эр»? Готово! Веснушки вернулись. Союз на месте." She raises one eyebrow playfully and reaches out to tap the smartphone screen. Static camera.' },
-      { shot_number: 2, timecode: '0:05–0:14', title: 'Две Москвы', status: 'keyframe', dialogue: 'Я Алёнка, мне пятнадцать. У нас в Москве тоже 2026 год. Только в моей Москве Советский Союз не распался.', image_prompt: 'Средний план комнаты, Алёнка в красном худи СССР, за окном зимний троллейбус.', video_prompt: 'Animate the attached 2D cartoon frame. Alenka talks expressively toward the camera in Russian with natural lip-sync mouth movements, saying: "Я Алёнка, мне пятнадцать. У нас в Москве тоже две тысячи двадцать шестой год. Только в моей Москве Советский Союз не распался." Camera slowly pulls back to a waist-up medium shot.' },
-      { shot_number: 3, timecode: '0:14–0:20', title: 'Доказательство', status: 'keyframe', dialogue: '(за кадром) Скриншот дневника, двойка по алгебре прикрыта пальцем.', image_prompt: 'Крупно планшет на столе рядом с тетрадью, электронный дневник с красной двойкой, большой палец закрывает её.', video_prompt: 'Animate the attached 2D cartoon frame. Alenka slides her thumb over the bottom area of the tablet screen to cover the red grade, then holds still. Static camera.' },
-      { shot_number: 4, timecode: '0:20–0:25', title: 'Просьба о расписании', status: 'keyframe', dialogue: '(за кадром) Входящее от бабушки + прикреплённый снимок дневника.', image_prompt: 'Крупно планшет с чатом «Бабуля», входящее сообщение «Во сколько тебя ждать на чай? Пришли расписание.» и скриншот дневника с двойкой.', video_prompt: 'Animate the attached 2D cartoon frame. Alenka index finger presses the green send button on the lower right of the tablet screen once. Static camera.' },
-      { shot_number: 5, timecode: '0:25–0:31', title: 'Самовар с вайфаем', status: 'keyframe', dialogue: 'Не уходит... За вайфаем у нас идут на кухню. Его бабушкин самовар раздаёт.', image_prompt: 'Средний план кухни, никелированный самовар со звездой и экраном сети, капля над чашкой.', video_prompt: 'Animate the attached 2D cartoon frame. Alenka talks in Russian with natural lip-sync mouth movements, saying: "Не уходит... За вайфаем у нас идут на кухню. Его бабушкин самовар раздаёт." She gently touches the glowing Wi-Fi panel while a water drop drips into the cup.' },
-      { shot_number: 6, timecode: '0:31–0:37', title: 'Кто дома главный', status: 'keyframe', dialogue: '(за кадром) Пять букв. Мурка, дай подумать. А, точно. Кошка.', image_prompt: 'Close-up of samovar touchscreen with text "Кто дома главный?" and five empty boxes [ ] [ ] [ ] [ ] [ ], sleeping striped cat beside it.', video_prompt: 'Animate the attached 2D cartoon frame. The sleeping striped tabby cat slowly cracks open one eye toward the samovar screen. Static camera. Keep screen text sharp.' },
-      { shot_number: 7, timecode: '0:37–0:43', title: 'Снимок ушёл', status: 'keyframe', dialogue: '(за кадром) Ушло! Ой. Я же двойку пальцем закрыла. На снимке экрана она осталась.', image_prompt: 'Планшет на базе кадра 04: исходящий скриншот с красной двойкой справа и зелёным статусом «Отправлено ✓✓».', video_prompt: 'Animate the attached 2D cartoon frame. Alenka hand freezes at the edge of the tablet. Camera slowly pushes in toward the sent screenshot with the red grade 2.' },
-      { shot_number: 8, timecode: '0:43–0:50', title: 'Сироп за улыбку', status: 'keyframe', dialogue: 'Прочитала. Молчит... А тут ещё автомат. Вода за копейку, сироп за улыбку. Очень вовремя.', image_prompt: 'Улица зимой: Алёнка в расстёгнутом тёмно-синем пуховике поверх красного худи «СССР» у советского автомата с газировкой.', video_prompt: 'Animate the attached 2D cartoon frame. Alenka in her unzipped winter jacket speaks in Russian with natural lip-sync mouth movements, saying: "Прочитала. Молчит... А тут ещё автомат. Вода за копейку, сироп за улыбку. Очень вовремя." Then she forces an awkward smile toward the scanner camera.' },
-      { shot_number: 9, timecode: '0:50–0:58', title: 'Физра для пальцев', status: 'keyframe', dialogue: 'На физре сдаём ГТО по киберспорту. Норматив — 400 кликов за минуту. А я то и дело смотрю на телефон.', image_prompt: 'Спортзал, шведская стенка, стол с монитором «ГТО по киберспорту», Алёнка кликает мышью и косится на телефон.', video_prompt: 'Animate the attached 2D cartoon frame. Alenka rapidly clicks the mouse while talking nervously in Russian, saying: "На физре сдаём гэ-тэ-о по киберспорту. Норматив — четыреста кликов за минуту. А я то и дело смотрю на телефон." She glances nervously at the phone.' },
-      { shot_number: 10, timecode: '0:58–1:02', title: 'Входящий звонок', status: 'keyframe', dialogue: '(за кадром) Входящий видеозвонок от бабушки.', image_prompt: 'Крупно смартфон на столе в спортзале: входящий видеозвонок, аватарка бабушки, «Бабуля», «Видеозвонок...», зелёная кнопка.', video_prompt: 'Animate the attached 2D cartoon frame. The smartphone vibrates subtly. Alenka hand in the red sleeve taps the green answer button. Static camera.' },
-      { shot_number: 11, timecode: '1:02–1:09', title: 'Что исправишь?', status: 'keyframe', dialogue: '(голос бабушки) Ну что, исправишь двойку? И сними после школы фильтр с самовара.', image_prompt: 'Средний план кухни, рука бабушки в вязаном рукаве держит чашку под краном самовара (без ситечка).', video_prompt: 'Animate the attached 2D cartoon frame. The grandmother hand holds the cup steady beneath the samovar spout as a slow water drop drips into the cup. Static camera.' },
-      { shot_number: 12, timecode: '1:09–1:15', title: 'Чай за двойки (финал)', status: 'keyframe', dialogue: 'Бабуль, я её исправлю! А двойку ты видела? — (Бабушка) Видела. А что, с двойкой ты чай не пьёшь?', image_prompt: 'Крупный портрет Алёнки у шведской стенки со смартфоном у лица, масштаб как в кадре 01 для петли.', video_prompt: 'Animate the attached 2D cartoon frame. Close-up of Alenka holding her phone. She speaks urgently in Russian, saying: "Бабуль, я её исправлю! А двойку ты видела?" Then pauses to listen, blinks, raises one eyebrow, and breaks into a warm smile. Static camera.' }
-    ];
-
-    let allShots = [];
-    let allAssets = [];
-
-    const showToast = (text) => {
-      const t = document.getElementById('toast');
-      t.textContent = text;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
+    const STAGES = {
+      script: '1. Сценарий',
+      voice: '2. Озвучка',
+      keyframe: '3. Ключевой кадр',
+      video: '4. Видео',
+      lipsync: '5. Липсинк',
+      edit: '6. Монтаж',
+      done: '7. Готово'
     };
 
-    const copyText = (text) => {
-      navigator.clipboard.writeText(text).then(() => showToast('Скопировано!'));
+    let episodes = [], shots = [], characters = [], assets = [];
+
+    const toast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
     };
+    const copyText = (txt) => navigator.clipboard.writeText(txt || '').then(() => toast('Скопировано!'));
+    const esc = (s) => (s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const openModal = (id) => document.getElementById(id).classList.remove('hidden');
+    const closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    // Fill stage selects
+    ['pipeStageFilter', 'shotStage'].forEach(id => {
+      const sel = document.getElementById(id);
+      Object.entries(STAGES).forEach(([k, v]) => sel.insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
+    });
 
     // Auth
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        document.getElementById('authView').classList.add('hidden');
-        document.getElementById('appView').classList.remove('hidden');
-        await loadAll();
-        subscribeRealtime();
-      } else {
-        document.getElementById('authView').classList.remove('hidden');
-        document.getElementById('appView').classList.add('hidden');
-      }
+      document.getElementById('authView').classList.toggle('hidden', !!session);
+      document.getElementById('appView').classList.toggle('hidden', !session);
+      if (session) { await loadAll(); subscribeRealtime(); }
     }
-
     document.getElementById('loginBtn').onclick = async () => {
       const email = document.getElementById('emailInput').value.trim();
       const password = document.getElementById('passwordInput').value;
-      const err = document.getElementById('authError');
-      err.textContent = '';
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        err.textContent = 'Ошибка входа: ' + error.message;
-      } else {
-        checkSession();
-      }
+      document.getElementById('authError').textContent = error ? 'Ошибка входа: ' + error.message : '';
+      if (!error) checkSession();
     };
-
-    document.getElementById('logoutBtn').onclick = async () => {
-      await sb.auth.signOut();
-      checkSession();
-    };
+    document.getElementById('logoutBtn').onclick = async () => { await sb.auth.signOut(); checkSession(); };
 
     // Tabs
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.dataset.tab;
-        document.getElementById('shotsTab').classList.toggle('hidden', target !== 'shots');
-        document.getElementById('assetsTab').classList.toggle('hidden', target !== 'assets');
-      };
-    });
+    function switchTab(target) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+      ['desk','episodes','pipeline','characters','assets'].forEach(t => {
+        document.getElementById(t + 'Tab').classList.toggle('hidden', t !== target);
+      });
+    }
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
-    // Data loading
+    // Load Data
     async function loadAll() {
-      const [shotsRes, assetsRes] = await Promise.all([
+      const [epR, shR, chR, asR] = await Promise.all([
+        sb.from('episodes').select('*').order('created_at', { ascending: false }),
         sb.from('shots').select('*').order('shot_number', { ascending: true }),
+        sb.from('characters').select('*').order('name', { ascending: true }),
         sb.from('assets').select('*').order('created_at', { ascending: false })
       ]);
-      allShots = shotsRes.data || [];
-      allAssets = assetsRes.data || [];
-      document.getElementById('seedBtn').classList.toggle('hidden', allShots.length > 0);
-      renderShots();
+      episodes = epR.data || [];
+      shots = shR.data || [];
+      characters = chR.data || [];
+      assets = asR.data || [];
+      updateEpisodeSelects();
+      renderDesk();
+      renderEpisodes();
+      renderPipeline();
+      renderCharacters();
       renderAssets();
     }
 
-    document.getElementById('seedBtn').onclick = async () => {
-      const user = document.getElementById('userRole').value;
-      const rows = INITIAL_SHOTS.map(s => ({ ...s, updated_by: user }));
-      const { error } = await sb.from('shots').insert(rows);
-      if (error) alert(error.message);
-      else {
-        showToast('12 кадров загружены!');
-        loadAll();
-      }
-    };
+    function updateEpisodeSelects() {
+      const pf = document.getElementById('pipeEpisodeFilter');
+      const prev = pf.value;
+      pf.innerHTML = `<option value="all">Все выпуски</option>` + episodes.map(e => `<option value="${e.id}">${esc(e.title)}</option>`).join('');
+      if ([...pf.options].some(o => o.value === prev)) pf.value = prev;
 
-    function renderShots() {
-      const filter = document.getElementById('statusFilter').value;
-      const doneCount = allShots.filter(s => s.status === 'done').length;
-      document.getElementById('progressText').textContent = `${doneCount} / ${allShots.length}`;
-      const pct = allShots.length ? Math.round((doneCount / allShots.length) * 100) : 0;
-      document.getElementById('progressFill').style.width = pct + '%';
-
-      const grid = document.getElementById('shotsGrid');
-      grid.innerHTML = '';
-      allShots
-        .filter(s => filter === 'all' || s.status === filter)
-        .forEach(s => {
-          const card = document.createElement('div');
-          card.className = 'shot-card';
-          card.innerHTML = `
-            <div class="shot-top">
-              <div>
-                <div class="shot-num">Кадр ${String(s.shot_number).padStart(2, '0')} • ${s.timecode || ''}</div>
-                <div class="shot-title">${s.title}</div>
-              </div>
-              <select class="status-select" data-id="${s.id}">
-                ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${v}</option>`).join('')}
-              </select>
-            </div>
-            ${s.dialogue ? `<div style="font-size:13px;color:#cbd5e1;"><strong>Реплика:</strong> ${s.dialogue}</div>` : ''}
-            <div class="prompt-block">
-              <div class="prompt-head"><span>Промпт кадра (Nano Banana)</span><button class="btn btn-ghost btn-sm copy-img">Копировать</button></div>
-              <div class="prompt-text">${s.image_prompt || '—'}</div>
-            </div>
-            <div class="prompt-block">
-              <div class="prompt-head"><span>Промпт видео (Veo / Omni)</span><button class="btn btn-ghost btn-sm copy-vid">Копировать</button></div>
-              <div class="prompt-text">${s.video_prompt || '—'}</div>
-            </div>
-            <div class="shot-footer">
-              <span>Обновил: ${s.updated_by || '—'}</span>
-            </div>
-          `;
-          card.querySelector('.copy-img').onclick = () => copyText(s.image_prompt || '');
-          card.querySelector('.copy-vid').onclick = () => copyText(s.video_prompt || '');
-          card.querySelector('.status-select').onchange = async (e) => {
-            const newStatus = e.target.value;
-            const user = document.getElementById('userRole').value;
-            await sb.from('shots').update({ status: newStatus, updated_by: user, updated_at: new Date().toISOString() }).eq('id', s.id);
-            showToast('Статус обновлён');
-          };
-          grid.appendChild(card);
-        });
+      const se = document.getElementById('shotEpisode');
+      se.innerHTML = `<option value="">— Без выпуска —</option>` + episodes.map(e => `<option value="${e.id}">${esc(e.title)}</option>`).join('');
     }
 
-    document.getElementById('statusFilter').onchange = renderShots;
+    function getShotStage(s) { return s.stage || s.status || 'script'; }
+    function getEpProgress(epId) {
+      const list = shots.filter(s => s.episode_id === epId);
+      const done = list.filter(s => getShotStage(s) === 'done').length;
+      return { total: list.length, done, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
+    }
 
-    // Upload & Assets
+    // 1. DESK
+    function renderDesk() {
+      const inProd = episodes.filter(e => e.status === 'in_production' || e.status === 'editing');
+      document.getElementById('statInProd').textContent = inProd.length;
+      document.getElementById('statShots').textContent = shots.length;
+      document.getElementById('statMikhail').textContent = shots.filter(s => (s.assignee || 'Михаил') === 'Михаил' && getShotStage(s) !== 'done').length;
+      document.getElementById('statKostya').textContent = shots.filter(s => s.assignee === 'Константин' && getShotStage(s) !== 'done').length;
+
+      const eg = document.getElementById('deskEpisodesGrid');
+      eg.innerHTML = inProd.length ? inProd.map(e => {
+        const p = getEpProgress(e.id);
+        const st = EP_STATUS[e.status] || EP_STATUS.in_production;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div style="font-weight:700;font-size:16px;">${esc(e.title)}</div>
+                <div class="muted">${esc(e.owner || '—')} ${e.target_date ? '• Дедлайн: ' + e.target_date : ''}</div>
+              </div>
+              <span class="badge ${st.cls}">${st.label}</span>
+            </div>
+            ${e.description ? `<div style="font-size:13px;color:#cbd5e1;">${esc(e.description)}</div>` : ''}
+            <div class="muted" style="display:flex;justify-content:space-between;"><span>Прогресс кадров</span><span>${p.done} / ${p.total} (${p.pct}%)</span></div>
+            <div class="bar"><div class="bar-fill" style="width:${p.pct}%"></div></div>
+            <div class="row-actions" style="margin-top:auto;">
+              <button class="btn btn-sm" onclick="openEpisodePipeline(${e.id})">Открыть конвейер</button>
+              <button class="btn btn-ghost btn-sm" onclick="openEpisodeModal(${e.id})">Редактировать</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="muted">Нет выпусков в статусе «В производстве». Создай выпуск или поменяй статус во вкладке «Выпуски».</div>`;
+
+      const af = document.getElementById('deskAssigneeFilter').value;
+      const activeShots = shots.filter(s => getShotStage(s) !== 'done' && (af === 'all' || (s.assignee || 'Михаил') === af)).slice(0, 12);
+      document.getElementById('deskTasksGrid').innerHTML = activeShots.length ? activeShots.map(s => `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="muted">Кадр ${String(s.shot_number).padStart(2,'0')} • ${esc(s.assignee || 'Михаил')}</div>
+              <div style="font-weight:700;">${esc(s.title)}</div>
+            </div>
+            <span class="badge b-blue">${STAGES[getShotStage(s)] || getShotStage(s)}</span>
+          </div>
+          <div class="row-actions" style="margin-top:auto;">
+            <button class="btn btn-ghost btn-sm" onclick="openShotModal(${s.id})">Открыть</button>
+          </div>
+        </div>`).join('') : `<div class="muted">Активных задач нет 🎉</div>`;
+    }
+    document.getElementById('deskAssigneeFilter').onchange = renderDesk;
+    window.openEpisodePipeline = (id) => {
+      document.getElementById('pipeEpisodeFilter').value = String(id);
+      renderPipeline();
+      switchTab('pipeline');
+    };
+
+    // 2. EPISODES
+    function renderEpisodes() {
+      const g = document.getElementById('episodesGrid');
+      g.innerHTML = episodes.length ? episodes.map(e => {
+        const p = getEpProgress(e.id);
+        const st = EP_STATUS[e.status] || EP_STATUS.idea;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div style="font-weight:700;font-size:16px;">${esc(e.title)}</div>
+                <div class="muted">Ответственный: ${esc(e.owner || '—')} ${e.target_date ? '• ' + e.target_date : ''}</div>
+              </div>
+              <span class="badge ${st.cls}">${st.label}</span>
+            </div>
+            ${e.description ? `<div style="font-size:13px;color:#cbd5e1;">${esc(e.description)}</div>` : ''}
+            <div class="muted">Кадров: ${p.total} (готово: ${p.done})</div>
+            <div class="bar"><div class="bar-fill" style="width:${p.pct}%"></div></div>
+            <div class="row-actions" style="margin-top:auto;">
+              <button class="btn btn-sm" onclick="openEpisodePipeline(${e.id})">Кадры</button>
+              <button class="btn btn-ghost btn-sm" onclick="openEpisodeModal(${e.id})">Редактировать</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteEpisode(${e.id})">Удалить</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="muted">Пока нет ни одного выпуска.</div>`;
+    }
+
+    window.openEpisodeModal = (id = null) => {
+      const e = id ? episodes.find(x => x.id === id) : null;
+      document.getElementById('epModalTitle').textContent = e ? 'Редактировать выпуск' : 'Новый выпуск';
+      document.getElementById('epId').value = e ? e.id : '';
+      document.getElementById('epTitle').value = e ? e.title : '';
+      document.getElementById('epDesc').value = e ? e.description || '' : '';
+      document.getElementById('epStatus').value = e ? e.status : 'in_production';
+      document.getElementById('epDate').value = e && e.target_date ? e.target_date : '';
+      document.getElementById('epOwner').value = e ? e.owner || 'Михаил' : document.getElementById('currentUserRole').value;
+      openModal('episodeModal');
+    };
+    window.saveEpisode = async () => {
+      const id = document.getElementById('epId').value;
+      const payload = {
+        title: document.getElementById('epTitle').value.trim(),
+        description: document.getElementById('epDesc').value.trim(),
+        status: document.getElementById('epStatus').value,
+        target_date: document.getElementById('epDate').value || null,
+        owner: document.getElementById('epOwner').value,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.title) return alert('Введи название выпуска');
+      const res = id ? await sb.from('episodes').update(payload).eq('id', id) : await sb.from('episodes').insert(payload);
+      if (res.error) return alert(res.error.message);
+      closeModal('episodeModal'); toast('Выпуск сохранён'); loadAll();
+    };
+    window.deleteEpisode = async (id) => {
+      if (!confirm('Удалить выпуск? Кадры останутся без привязки.')) return;
+      const { error } = await sb.from('episodes').delete().eq('id', id);
+      if (error) return alert(error.message);
+      toast('Выпуск удалён'); loadAll();
+    };
+
+    // 3. PIPELINE
+    function renderPipeline() {
+      const epF = document.getElementById('pipeEpisodeFilter').value;
+      const stF = document.getElementById('pipeStageFilter').value;
+      const asF = document.getElementById('pipeAssigneeFilter').value;
+      const list = shots.filter(s =>
+        (epF === 'all' || String(s.episode_id) === epF) &&
+        (stF === 'all' || getShotStage(s) === stF) &&
+        (asF === 'all' || (s.assignee || 'Михаил') === asF)
+      );
+      const g = document.getElementById('pipelineGrid');
+      g.innerHTML = list.length ? list.map(s => {
+        const ep = episodes.find(e => e.id === s.episode_id);
+        const stg = getShotStage(s);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="muted">Кадр ${String(s.shot_number).padStart(2,'0')} ${s.timecode ? '• ' + esc(s.timecode) : ''} ${ep ? '• ' + esc(ep.title) : ''}</div>
+                <div style="font-weight:700;font-size:15px;">${esc(s.title)}</div>
+              </div>
+              <select class="status-select" onchange="quickUpdateShot(${s.id}, 'stage', this.value)">
+                ${Object.entries(STAGES).map(([k,v]) => `<option value="${k}" ${stg===k?'selected':''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            <div class="row-actions">
+              <span class="muted">Исполнитель:</span>
+              <select class="status-select" onchange="quickUpdateShot(${s.id}, 'assignee', this.value)">
+                <option value="Михаил" ${(s.assignee||'Михаил')==='Михаил'?'selected':''}>Михаил</option>
+                <option value="Константин" ${s.assignee==='Константин'?'selected':''}>Константин</option>
+              </select>
+            </div>
+            ${s.dialogue ? `<div style="font-size:13px;color:#cbd5e1;"><strong>Реплика:</strong> ${esc(s.dialogue)}</div>` : ''}
+            <div class="prompt-block">
+              <div class="prompt-head"><span>Промпт кадра</span><button class="btn btn-ghost btn-sm" onclick="copyText(shots.find(x=>x.id===${s.id}).image_prompt)">Копировать</button></div>
+              <div class="prompt-text">${esc(s.image_prompt || '—')}</div>
+            </div>
+            <div class="prompt-block">
+              <div class="prompt-head"><span>Промпт видео</span><button class="btn btn-ghost btn-sm" onclick="copyText(shots.find(x=>x.id===${s.id}).video_prompt)">Копировать</button></div>
+              <div class="prompt-text">${esc(s.video_prompt || '—')}</div>
+            </div>
+            ${s.notes ? `<div class="muted"><strong>Заметки:</strong> ${esc(s.notes)}</div>` : ''}
+            <div class="row-actions" style="justify-content:space-between;margin-top:auto;">
+              <span class="muted">Обновил: ${esc(s.updated_by || '—')}</span>
+              <div class="row-actions">
+                <button class="btn btn-ghost btn-sm" onclick="openShotModal(${s.id})">Редактировать</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteShot(${s.id})">Удалить</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('') : `<div class="muted">Кадров по выбранным фильтрам нет.</div>`;
+    }
+    ['pipeEpisodeFilter','pipeStageFilter','pipeAssigneeFilter'].forEach(id => document.getElementById(id).onchange = renderPipeline);
+
+    window.quickUpdateShot = async (id, field, val) => {
+      const user = document.getElementById('currentUserRole').value;
+      const patch = { [field]: val, updated_by: user, updated_at: new Date().toISOString() };
+      if (field === 'stage') patch.status = val;
+      const { error } = await sb.from('shots').update(patch).eq('id', id);
+      if (error) return alert(error.message);
+      toast('Обновлено'); loadAll();
+    };
+    window.openShotModal = (id = null) => {
+      const s = id ? shots.find(x => x.id === id) : null;
+      document.getElementById('shotModalTitle').textContent = s ? 'Редактировать кадр' : 'Новый кадр';
+      document.getElementById('shotId').value = s ? s.id : '';
+      document.getElementById('shotNum').value = s ? s.shot_number : (shots.length ? Math.max(...shots.map(x => x.shot_number)) + 1 : 1);
+      document.getElementById('shotTitle').value = s ? s.title : '';
+      document.getElementById('shotEpisode').value = s && s.episode_id ? s.episode_id : '';
+      document.getElementById('shotTimecode').value = s ? s.timecode || '' : '';
+      document.getElementById('shotStage').value = s ? getShotStage(s) : 'script';
+      document.getElementById('shotAssignee').value = s ? (s.assignee || 'Михаил') : document.getElementById('currentUserRole').value;
+      document.getElementById('shotDialogue').value = s ? s.dialogue || '' : '';
+      document.getElementById('shotImgPrompt').value = s ? s.image_prompt || '' : '';
+      document.getElementById('shotVidPrompt').value = s ? s.video_prompt || '' : '';
+      document.getElementById('shotNotes').value = s ? s.notes || '' : '';
+      openModal('shotModal');
+    };
+    window.saveShot = async () => {
+      const id = document.getElementById('shotId').value;
+      const stage = document.getElementById('shotStage').value;
+      const payload = {
+        shot_number: parseInt(document.getElementById('shotNum').value) || 1,
+        title: document.getElementById('shotTitle').value.trim(),
+        episode_id: document.getElementById('shotEpisode').value ? parseInt(document.getElementById('shotEpisode').value) : null,
+        timecode: document.getElementById('shotTimecode').value.trim(),
+        stage, status: stage,
+        assignee: document.getElementById('shotAssignee').value,
+        dialogue: document.getElementById('shotDialogue').value.trim(),
+        image_prompt: document.getElementById('shotImgPrompt').value.trim(),
+        video_prompt: document.getElementById('shotVidPrompt').value.trim(),
+        notes: document.getElementById('shotNotes').value.trim(),
+        updated_by: document.getElementById('currentUserRole').value,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.title) return alert('Введи название кадра');
+      const res = id ? await sb.from('shots').update(payload).eq('id', id) : await sb.from('shots').insert(payload);
+      if (res.error) return alert(res.error.message);
+      closeModal('shotModal'); toast('Кадр сохранён'); loadAll();
+    };
+    window.deleteShot = async (id) => {
+      if (!confirm('Удалить кадр?')) return;
+      const { error } = await sb.from('shots').delete().eq('id', id);
+      if (error) return alert(error.message);
+      toast('Кадр удалён'); loadAll();
+    };
+
+    // 4. CHARACTERS
+    function renderCharacters() {
+      const g = document.getElementById('charactersGrid');
+      g.innerHTML = characters.length ? characters.map(c => `
+        <div class="card">
+          ${c.avatar_url ? `<img class="char-avatar" src="${esc(c.avatar_url)}" alt="${esc(c.name)}" loading="lazy" />` : `<div class="char-avatar" style="display:flex;align-items:center;justify-content:center;color:var(--muted);">Нет фото</div>`}
+          <div class="card-top">
+            <div>
+              <div style="font-weight:700;font-size:16px;">${esc(c.name)}</div>
+              <div class="muted">${esc(c.role || 'Персонаж')}</div>
+            </div>
+          </div>
+          ${c.voice_id ? `<div style="font-size:12px;"><strong>Голос:</strong> <code>${esc(c.voice_id)}</code> <button class="btn btn-ghost btn-sm" onclick="copyText('${esc(c.voice_id).replace(/'/g,"\\'")}')">Копировать</button></div>` : ''}
+          ${c.voice_notes ? `<div class="muted">${esc(c.voice_notes)}</div>` : ''}
+          <div class="prompt-block">
+            <div class="prompt-head"><span>Промпт образа</span><button class="btn btn-ghost btn-sm" onclick="copyText(characters.find(x=>x.id===${c.id}).appearance_prompt)">Копировать</button></div>
+            <div class="prompt-text">${esc(c.appearance_prompt || '—')}</div>
+          </div>
+          <div class="row-actions" style="margin-top:auto;">
+            <button class="btn btn-ghost btn-sm" onclick="openCharModal(${c.id})">Редактировать</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteChar(${c.id})">Удалить</button>
+          </div>
+        </div>`).join('') : `<div class="muted">Библиотека персонажей пока пуста.</div>`;
+    }
+    window.openCharModal = (id = null) => {
+      const c = id ? characters.find(x => x.id === id) : null;
+      document.getElementById('charModalTitle').textContent = c ? 'Редактировать персонажа' : 'Новый персонаж';
+      document.getElementById('charId').value = c ? c.id : '';
+      document.getElementById('charName').value = c ? c.name : '';
+      document.getElementById('charRole').value = c ? c.role || '' : '';
+      document.getElementById('charAvatarUrl').value = c ? c.avatar_url || '' : '';
+      document.getElementById('charAvatarFile').value = '';
+      document.getElementById('charAppearance').value = c ? c.appearance_prompt || '' : '';
+      document.getElementById('charVoiceId').value = c ? c.voice_id || '' : '';
+      document.getElementById('charVoiceNotes').value = c ? c.voice_notes || '' : '';
+      openModal('charModal');
+    };
+    window.saveChar = async () => {
+      const id = document.getElementById('charId').value;
+      let avatarUrl = document.getElementById('charAvatarUrl').value.trim();
+      const file = document.getElementById('charAvatarFile').files[0];
+      if (file) {
+        const path = `characters/${Date.now()}_${file.name}`;
+        const { error: upErr } = await sb.storage.from('assets').upload(path, file);
+        if (upErr) return alert('Ошибка загрузки фото: ' + upErr.message);
+        avatarUrl = sb.storage.from('assets').getPublicUrl(path).data.publicUrl;
+      }
+      const payload = {
+        name: document.getElementById('charName').value.trim(),
+        role: document.getElementById('charRole').value.trim(),
+        avatar_url: avatarUrl,
+        appearance_prompt: document.getElementById('charAppearance').value.trim(),
+        voice_id: document.getElementById('charVoiceId').value.trim(),
+        voice_notes: document.getElementById('charVoiceNotes').value.trim(),
+        updated_by: document.getElementById('currentUserRole').value,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.name) return alert('Введи имя персонажа');
+      const res = id ? await sb.from('characters').update(payload).eq('id', id) : await sb.from('characters').insert(payload);
+      if (res.error) return alert(res.error.message);
+      closeModal('charModal'); toast('Персонаж сохранён'); loadAll();
+    };
+    window.deleteChar = async (id) => {
+      if (!confirm('Удалить персонажа?')) return;
+      const { error } = await sb.from('characters').delete().eq('id', id);
+      if (error) return alert(error.message);
+      toast('Удалено'); loadAll();
+    };
+
+    // 5. ASSETS
     document.getElementById('uploadBtn').onclick = async () => {
       const fileInput = document.getElementById('assetFile');
       const file = fileInput.files[0];
       if (!file) return alert('Выбери файл');
-
       const category = document.getElementById('assetCategory').value;
       const shotNum = document.getElementById('assetShot').value ? parseInt(document.getElementById('assetShot').value) : null;
-      const user = document.getElementById('userRole').value;
       const path = `${category}/${Date.now()}_${file.name}`;
-
       const { error: upErr } = await sb.storage.from('assets').upload(path, file);
       if (upErr) return alert('Ошибка загрузки: ' + upErr.message);
-
       const { data: pub } = sb.storage.from('assets').getPublicUrl(path);
       const { error: dbErr } = await sb.from('assets').insert({
-        shot_number: shotNum,
-        category,
-        file_name: file.name,
-        file_url: pub.publicUrl,
-        uploaded_by: user
+        shot_number: shotNum, category, file_name: file.name,
+        file_url: pub.publicUrl, uploaded_by: document.getElementById('currentUserRole').value
       });
       if (dbErr) return alert('Ошибка БД: ' + dbErr.message);
-
-      fileInput.value = '';
-      showToast('Файл загружен!');
-      loadAll();
+      fileInput.value = ''; toast('Файл загружен'); loadAll();
     };
-
     function renderAssets() {
-      const grid = document.getElementById('assetsGrid');
-      grid.innerHTML = '';
-      allAssets.forEach(a => {
-        const card = document.createElement('div');
-        card.className = 'asset-card';
+      document.getElementById('assetsGrid').innerHTML = assets.map(a => {
         const isImg = /\.(png|jpe?g|webp|gif)$/i.test(a.file_name);
         const isAud = /\.(mp3|wav|m4a|ogg)$/i.test(a.file_name);
         const isVid = /\.(mp4|mov|webm)$/i.test(a.file_name);
         let preview = `<a href="${a.file_url}" target="_blank" style="color:var(--blue);font-size:13px;">Открыть файл</a>`;
-        if (isImg) preview = `<img src="${a.file_url}" alt="${a.file_name}" loading="lazy" />`;
+        if (isImg) preview = `<img src="${a.file_url}" loading="lazy" />`;
         else if (isAud) preview = `<audio controls src="${a.file_url}"></audio>`;
         else if (isVid) preview = `<video controls playsinline src="${a.file_url}"></video>`;
-
-        card.innerHTML = `
-          <div style="font-size:11px;color:var(--muted);">${a.category}${a.shot_number ? ' • Кадр ' + a.shot_number : ''} • ${a.uploaded_by}</div>
-          <div style="font-weight:600;font-size:13px;word-break:break-all;">${a.file_name}</div>
-          <div class="asset-preview">${preview}</div>
-          <div style="display:flex;gap:8px;margin-top:auto;">
-            <a class="btn btn-ghost btn-sm" href="${a.file_url}" target="_blank">Скачать</a>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
+        return `
+          <div class="card">
+            <div class="muted">${esc(a.category)}${a.shot_number ? ' • Кадр ' + a.shot_number : ''} • ${esc(a.uploaded_by)}</div>
+            <div style="font-weight:600;font-size:13px;word-break:break-all;">${esc(a.file_name)}</div>
+            <div class="asset-preview">${preview}</div>
+            <div class="row-actions" style="margin-top:auto;">
+              <a class="btn btn-ghost btn-sm" href="${a.file_url}" target="_blank">Скачать</a>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function subscribeRealtime() {
-      sb.channel('pipeline-changes')
+      sb.channel('studio-rt')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'episodes' }, loadAll)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'shots' }, loadAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, loadAll)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'assets' }, loadAll)
         .subscribe();
     }
